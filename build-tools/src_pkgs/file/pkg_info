@@ -1,0 +1,43 @@
+# Package info (file)
+DESCRIPTION="file utility and libmagic"
+VERSION="5.48"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+INSTALLED_FILES=(\
+	'$PREFIX/bin/file'\
+	'$PREFIX/include/magic.h'\
+	'$PREFIX/lib/libmagic.la'\
+	'$PREFIX/lib/libmagic.so'\
+	'$PREFIX/lib/libmagic.so.1'\
+	'$PREFIX/lib/libmagic.so.1.0.0'\
+	'$PREFIX/lib/pkgconfig/libmagic.pc'\
+	'$PREFIX/share/man/man1/file.1'\
+	'$PREFIX/share/man/man3/libmagic.3'\
+	'$PREFIX/share/man/man4/magic.4'\
+	'$PREFIX/share/misc/magic.mgc')
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O file.tar.gz https://astron.com/pub/file/file-5.48.tar.gz
+    tar -xzf file.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./configure CFLAGS="$CFLAGS" --prefix="$PREFIX"
+    make "$MAKEFLAGS"
+}
+
+INSTALL_PKG() {
+    make install
+}
