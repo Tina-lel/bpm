@@ -152,7 +152,7 @@ pkg_compile() {
 
     echo "INSTALLED_FILES=(${INSTALLED_FILES[@]})" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
 
-    echo -e "INSTALL_PKG() {\n    cp -fr \$PKG_DIR/build/* \$PREFIX/\n}" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
+    echo -e "INSTALL_PKG() {\n    cd $PKG_DIR/build\n    for i in *; do cp -fr \"$i/\"* \"$PREFIX/$i/\"; done\n}" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
 }
 
 build_all() {
