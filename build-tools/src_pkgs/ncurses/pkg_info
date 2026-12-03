@@ -1,0 +1,71 @@
+# Package info (ncurses)
+DESCRIPTION="SVr4 curses clone liebrärie"
+VERSION="6.6"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+INSTALLED_FILES=(\
+	'$PREFIX/bin/captoinfo'\
+	'$PREFIX/bin/clear'\
+	'$PREFIX/bin/infocmp'\
+	'$PREFIX/bin/infotocap'\
+	'$PREFIX/bin/ncursesw6-config'\
+	'$PREFIX/bin/reset'\
+	'$PREFIX/bin/tabs'\
+	'$PREFIX/bin/tic'\
+	'$PREFIX/bin/toe'\
+	'$PREFIX/bin/tput'\
+	'$PREFIX/bin/tset'\
+	'$PREFIX/include/ncursesw'\
+	'$PREFIX/lib/libformw.a'\
+	'$PREFIX/lib/libformw.so'\
+	'$PREFIX/lib/libformw.so.6'\
+	'$PREFIX/lib/libformw.so.6.6'\
+	'$PREFIX/lib/libmenuw.a'\
+	'$PREFIX/lib/libmenuw.so'\
+	'$PREFIX/lib/libmenuw.so.6'\
+	'$PREFIX/lib/libmenuw.so.6.6'\
+	'$PREFIX/lib/libncurses++w.a'\
+	'$PREFIX/lib/libncursesw.a'\
+	'$PREFIX/lib/libncursesw.so'\
+	'$PREFIX/lib/libncursesw.so.6'\
+	'$PREFIX/lib/libncursesw.so.6.6'\
+	'$PREFIX/lib/libpanelw.a'\
+	'$PREFIX/lib/libpanelw.so'\
+	'$PREFIX/lib/libpanelw.so.6'\
+	'$PREFIX/lib/libpanelw.so.6.6'\
+	'$PREFIX/lib/libtinfow.a'\
+	'$PREFIX/lib/libtinfow.so'\
+	'$PREFIX/lib/libtinfow.so.6'\
+	'$PREFIX/lib/libtinfow.so.6.6'\
+	'$PREFIX/lib/terminfo'\
+	'$PREFIX/share/tabset/std'\
+	'$PREFIX/share/tabset/stdcrt'\
+	'$PREFIX/share/tabset/vt100'\
+	'$PREFIX/share/tabset/vt300'\
+	'$PREFIX/share/terminfo')
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O ncurses.tar.gz https://invisible-island.net/datafiles/release/ncurses.tar.gz
+    tar -xzf ncurses.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./configure CFLAGS="$CFLAGS" --with-shared --without-debug --without-manpages --enable-widec --with-termlib --prefix="$PREFIX"
+    make "$MAKEFLAGS"
+}
+
+INSTALL_PKG() {
+    make install
+}
