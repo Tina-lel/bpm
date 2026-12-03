@@ -1,0 +1,50 @@
+# Package info (zstd)
+DESCRIPTION="Fast real-time compression algorithm"
+VERSION="1.6.0"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+INSTALLED_FILES=(\
+	'$PREFIX/bin/unzstd'\
+	'$PREFIX/bin/zstd'\
+	'$PREFIX/bin/zstdcat'\
+	'$PREFIX/bin/zstdgrep'\
+	'$PREFIX/bin/zstdless'\
+	'$PREFIX/bin/zstdmt'\
+	'$PREFIX/include/zdict.h'\
+	'$PREFIX/include/zstd_errors.h'\
+	'$PREFIX/include/zstd.h'\
+	'$PREFIX/lib/libzstd.a'\
+	'$PREFIX/lib/libzstd.so'\
+	'$PREFIX/lib/libzstd.so.1'\
+	'$PREFIX/lib/libzstd.so.1.6.0'\
+	'$PREFIX/lib/pkgconfig/libzstd.pc'\
+	'$PREFIX/share/man/man1/unzstd.1'\
+	'$PREFIX/share/man/man1/zstd.1'\
+	'$PREFIX/share/man/man1/zstdcat.1'\
+	'$PREFIX/share/man/man1/zstdgrep.1'\
+	'$PREFIX/share/man/man1/zstdless.1')
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O zstd.tar.gz https://github.com/meta/zstd/releases/download/v1.6.0/zstd-1.6.0.tar.gz
+    tar -xzf zstd.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    make "$MAKEFLAGS"
+}
+
+INSTALL_PKG() {
+    make PREFIX="$PREFIX" install
+}
