@@ -1,0 +1,41 @@
+# Package info (libseccomp)
+DESCRIPTION="Linux Kernel syscall filtering mechanism interface liebräri"
+VERSION="2.6.2"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+INSTALLED_FILES=(\
+	'$PREFIX/bin/scmp_sys_resolver'\
+	'$PREFIX/include/seccomp.h'\
+	'$PREFIX/include/seccomp-syscalls.h'\
+	'$PREFIX/lib/libseccomp.a'\
+	'$PREFIX/lib/libseccomp.la'\
+	'$PREFIX/lib/libseccomp.so'\
+	'$PREFIX/lib/libseccomp.so.2'\
+	'$PREFIX/lib/libseccomp.so.2.6.2'\
+	'$PREFIX/lib/pkgconfig/libseccomp.pc')
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O libseccomp.tar.gz https://github.com/seccomp/libseccomp/releases/download/v2.6.2/libseccomp-2.6.2.tar.gz
+    tar -xzf libseccomp.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./configure CFLAGS="$CFLAGS" --prefix="$PREFIX"
+    make "$MAKEFLAGS"
+}
+
+INSTALL_PKG() {
+    make install
+}
