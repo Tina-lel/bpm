@@ -1,0 +1,109 @@
+# Package info (gcc)
+DESCRIPTION="Gnu Compiler Collection"
+VERSION="15.3.0"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+INSTALLED_FILES=(\
+    '$PREFIX/bin/c++'\
+    '$PREFIX/bin/cpp'\
+    '$PREFIX/bin/g++'\
+    '$PREFIX/bin/gcc'\
+    '$PREFIX/bin/gcc-ar'\
+    '$PREFIX/bin/gcc-nm'\
+    '$PREFIX/bin/gcc-ranlib'\
+    '$PREFIX/bin/gcov'\
+    '$PREFIX/bin/gcov-dump'\
+    '$PREFIX/bin/gcov-tool'\
+    '$PREFIX/bin/lto-dump'\
+    '$PREFIX/bin/x86_64-pc-linux-gnu-c++'\
+    '$PREFIX/bin/x86_64-pc-linux-gnu-g++'\
+    '$PREFIX/bin/x86_64-pc-linux-gnu-gcc'\
+    '$PREFIX/bin/x86_64-pc-linux-gnu-gcc-15.3.0'\
+    '$PREFIX/bin/x86_64-pc-linux-gnu-gcc-ar'\
+    '$PREFIX/bin/x86_64-pc-linux-gnu-gcc-nm'\
+    '$PREFIX/bin/x86_64-pc-linux-gnu-gcc-ranlib'\
+    '$PREFIX/include/c++'\
+    '$PREFIX/lib/gcc'\
+    '$PREFIX/lib64/libatomic.a'\
+    '$PREFIX/lib64/libatomic.la'\
+    '$PREFIX/lib64/libatomic.so'\
+    '$PREFIX/lib64/libatomic.so.1'\
+    '$PREFIX/lib64/libatomic.so.1.2.0'\
+    '$PREFIX/lib64/libcc1.la'\
+    '$PREFIX/lib64/libcc1.so'\
+    '$PREFIX/lib64/libcc1.so.0'\
+    '$PREFIX/lib64/libcc1.so.0.0.0'\
+    '$PREFIX/lib64/libgcc_s.so'\
+    '$PREFIX/lib64/libgcc_s.so.1'\
+    '$PREFIX/lib64/libitm.a'\
+    '$PREFIX/lib64/libitm.la'\
+    '$PREFIX/lib64/libitm.so'\
+    '$PREFIX/lib64/libitm.so.1'\
+    '$PREFIX/lib64/libitm.so.1.0.0'\
+    '$PREFIX/lib64/libitm.spec'\
+    '$PREFIX/lib64/libssp.a'\
+    '$PREFIX/lib64/libssp.la'\
+    '$PREFIX/lib64/libssp_nonshared.a'\
+    '$PREFIX/lib64/libssp_nonshared.la'\
+    '$PREFIX/lib64/libssp.so'\
+    '$PREFIX/lib64/libssp.so.0'\
+    '$PREFIX/lib64/libssp.so.0.0.0'\
+    '$PREFIX/lib64/libstdc++.a'\
+    '$PREFIX/lib64/libstdc++exp.a'\
+    '$PREFIX/lib64/libstdc++exp.la'\
+    '$PREFIX/lib64/libstdc++fs.a'\
+    '$PREFIX/lib64/libstdc++fs.la'\
+    '$PREFIX/lib64/libstdc++.la'\
+    '$PREFIX/lib64/libstdc++.modules.json'\
+    '$PREFIX/lib64/libstdc++.so'\
+    '$PREFIX/lib64/libstdc++.so.6'\
+    '$PREFIX/lib64/libstdc++.so.6.0.34'\
+    '$PREFIX/lib64/libstdc++.so.6.0.34-gdb.py'\
+    '$PREFIX/lib64/libsupc++.a'\
+    '$PREFIX/lib64/libsupc++.la'\
+    '$PREFIX/libexec/gcc'\
+    '$PREFIX/share/gcc-15.3.0'\
+    '$PREFIX/share/info/cpp.info'\
+    '$PREFIX/share/info/cppinternals.info'\
+    '$PREFIX/share/info/dir'\
+    '$PREFIX/share/info/gcc.info'\
+    '$PREFIX/share/info/gccinstall.info'\
+    '$PREFIX/share/info/gccint.info'\
+    '$PREFIX/share/info/libitm.info'\
+    '$PREFIX/share/man/man1/cpp.1'\
+    '$PREFIX/share/man/man1/g++.1'\
+    '$PREFIX/share/man/man1/gcc.1'\
+    '$PREFIX/share/man/man1/gcov.1'\
+    '$PREFIX/share/man/man1/gcov-dump.1'\
+    '$PREFIX/share/man/man1/gcov-tool.1'\
+    '$PREFIX/share/man/man1/lto-dump.1'\
+    '$PREFIX/share/man/man7/fsf-funding.7'\
+    '$PREFIX/share/man/man7/gfdl.7'\
+    '$PREFIX/share/man/man7/gpl.7'\
+    '$PREFIX/locale')
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O gcc.tar.gz https://ftp.mpi-inf.mpg.de/mirrors/gnu/mirror/gcc.gnu.org/pub/gcc/releases/gcc-15.3.0/gcc-15.3.0.tar.gz
+    tar -xzf gcc.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --enable-languages=c,c++ --disable-bootstrap --disable-libsanitizer --disable-libquadmath --disable-libvtv --disable-libgomp --disable-libstdcxx-pch --enable-checking=release --prefix="$PREFIX"
+    make "$MAKEFLAGS"
+}
+
+INSTALL_PKG() {
+    make install
+}
