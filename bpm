@@ -324,7 +324,7 @@ install_package() {
                 curl -s -o "$package.tar.gz" "$REPO/$SORT/$package.tar.gz"
             fi
         else
-            wget -O "$package.tar.gz" "$REPO/$SORT/$package.tar.gz"
+            wget -q -O "$package.tar.gz" "$REPO/$SORT/$package.tar.gz"
         fi
     fi
 
@@ -554,7 +554,7 @@ update_packagelist() {
                         echo -e "${WARNING} Sort $remote_sort not found"
                     fi
                 else
-                    if wget -O - "$remote_repo/$remote_sort/BPMINFO.tar.gz" | tar -xzf - --strip-components=1; then
+                    if wget -q -O - "$remote_repo/$remote_sort/BPMINFO.tar.gz" | tar -xzf - --strip-components=1; then
                         echo -e "${SUCCESS}"
                     else
                         echo -e "${WARNING} Sort $remote_sort not found"
