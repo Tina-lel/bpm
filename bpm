@@ -317,10 +317,14 @@ install_package() {
     if [[ -d "$REPO" ]]; then
         cp "$REPO/$SORT/$package.tar.gz" .
     else
-        if [[ "$PROGRESS_BAR" == "true" ]]; then
-            curl --progress-bar -o "$package.tar.gz" "$REPO/$SORT/$package.tar.gz"
+        if command -v curl >/dev/null 2>&1; then
+            if [[ "$PROGRESS_BAR" == "true" ]]; then
+                curl --progress-bar -o "$package.tar.gz" "$REPO/$SORT/$package.tar.gz"
+            else
+                curl -s -o "$package.tar.gz" "$REPO/$SORT/$package.tar.gz"
+            fi
         else
-            curl -s -o "$package.tar.gz" "$REPO/$SORT/$package.tar.gz"
+            wget -O "$package.tar.gz" "$REPO/$SORT/$package.tar.gz"
         fi
     fi
 
@@ -543,10 +547,18 @@ update_packagelist() {
         else
             for remote_sort in "${SORT[@]}"; do
                 echo -ne "$remote_repo/$remote_sort... "
-                if curl --silent --output - "$remote_repo/$remote_sort/BPMINFO.tar.gz" | tar -xzf - --strip-components=1; then
-                    echo -e "${SUCCESS}"
+                if command -v curl >/dev/null 2>&1; then
+                    if curl --silent --output - "$remote_repo/$remote_sort/BPMINFO.tar.gz" | tar -xzf - --strip-components=1; then
+                        echo -e "${SUCCESS}"
+                    else
+                        echo -e "${WARNING} Sort $remote_sort not found"
+                    fi
                 else
-                    echo -e "${WARNING} Sort $remote_sort not found"
+                    if wget -O - "$remote_repo/$remote_sort/BPMINFO.tar.gz" | tar -xzf - --strip-components=1; then
+                        echo -e "${SUCCESS}"
+                    else
+                        echo -e "${WARNING} Sort $remote_sort not found"
+                    fi
                 fi
             done
         fi
