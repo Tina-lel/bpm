@@ -1,0 +1,93 @@
+# Package info (xz_utils)
+# TODO: track manpages (figure out something smarter ;-;)
+
+DESCRIPTION="Jia Tan's favorite Compression liebräri"
+VERSION="5.8.5"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+INSTALLED_FILES=(\
+    '$PREFIX/bin/lzcat'\
+    '$PREFIX/bin/lzcmp'\
+    '$PREFIX/bin/lzdiff'\
+    '$PREFIX/bin/lzegrep'\
+    '$PREFIX/bin/lzfgrep'\
+    '$PREFIX/bin/lzgrep'\
+    '$PREFIX/bin/lzless'\
+    '$PREFIX/bin/lzma'\
+    '$PREFIX/bin/lzmadec'\
+    '$PREFIX/bin/lzmainfo'\
+    '$PREFIX/bin/lzmore'\
+    '$PREFIX/bin/unlzma'\
+    '$PREFIX/bin/unxz'\
+    '$PREFIX/bin/xz'\
+    '$PREFIX/bin/xzcat'\
+    '$PREFIX/bin/xzcmp'\
+    '$PREFIX/bin/xzdec'\
+    '$PREFIX/bin/xzdiff'\
+    '$PREFIX/bin/xzegrep'\
+    '$PREFIX/bin/xzfgrep'\
+    '$PREFIX/bin/xzgrep'\
+    '$PREFIX/bin/xzless'\
+    '$PREFIX/bin/xzmore'\
+    '$PREFIX/include/lzma'\
+    '$PREFIX/include/lzma.h'\
+    '$PREFIX/lib/liblzma.a'\
+    '$PREFIX/lib/liblzma.la'\
+    '$PREFIX/lib/liblzma.so'\
+    '$PREFIX/lib/liblzma.so.5'\
+    '$PREFIX/lib/liblzma.so.5.8.5'\
+    '$PREFIX/lib/pkgconfig/liblzma.pc'\
+    '$PREFIX/share/doc/xz'\
+
+    '$PREFIX/share/locale/ca/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/cs/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/da/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/de/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/eo/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/es/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/fi/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/fr/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/hr/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/hu/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/it/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/ka/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/ko/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/lv/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/nl/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/pl/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/pt/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/pt_BR/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/ro/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/sr/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/sv/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/tr/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/uk/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/vi/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/zh_CN/LC_MESSAGES/xz.mo'\
+    '$PREFIX/share/locale/zh_TW/LC_MESSAGES/xz.mo')
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src
+    wget -O xz.tar.gz https://github.com/tukaani-project/xz/releases/download/v5.8.5/xz-5.8.5.tar.gz
+    tar -xzf xz.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src
+    ./configure CFLAGS="$CFLAGS" --prefix="$PREFIX"
+    make $MAKEFLAGS
+}
+
+INSTALL_PKG() {
+    make install
+}
