@@ -34,15 +34,48 @@ INSTALLED_FILES=(\
     '$PREFIX/bin/x86_64-pc-linux-gnu-gcc-ranlib'\
     '$PREFIX/include/c++'\
     '$PREFIX/lib/gcc'\
+    '$PREFIX/lib/libcc1.la'\
+    '$PREFIX/lib/libcc1.so'\
+    '$PREFIX/lib/libcc1.so.0'\
+    '$PREFIX/lib/libcc1.so.0.0.0'\
+    '$PREFIX/lib32/libatomic.a'\
+    '$PREFIX/lib32/libatomic.la'\
+    '$PREFIX/lib32/libatomic.so'\
+    '$PREFIX/lib32/libatomic.so.1'\
+    '$PREFIX/lib32/libatomic.so.1.2.0'\
+    '$PREFIX/lib32/libgcc_s.so'\
+    '$PREFIX/lib32/libgcc_s.so.1'\
+    '$PREFIX/lib32/libitm.a'\
+    '$PREFIX/lib32/libitm.la'\
+    '$PREFIX/lib32/libitm.so'\
+    '$PREFIX/lib32/libitm.so.1'\
+    '$PREFIX/lib32/libitm.so.1.0.0'\
+    '$PREFIX/lib32/libitm.spec'\
+    '$PREFIX/lib32/libssp.a'\
+    '$PREFIX/lib32/libssp.la'\
+    '$PREFIX/lib32/libssp_nonshared.a'\
+    '$PREFIX/lib32/libssp_nonshared.la'\
+    '$PREFIX/lib32/libssp.so'\
+    '$PREFIX/lib32/libssp.so.0'\
+    '$PREFIX/lib32/libssp.so.0.0.0'\
+    '$PREFIX/lib32/libstdc++.a'\
+    '$PREFIX/lib32/libstdc++exp.a'\
+    '$PREFIX/lib32/libstdc++exp.la'\
+    '$PREFIX/lib32/libstdc++fs.a'\
+    '$PREFIX/lib32/libstdc++fs.la'\
+    '$PREFIX/lib32/libstdc++.la'\
+    '$PREFIX/lib32/libstdc++.modules.json'\
+    '$PREFIX/lib32/libstdc++.so'\
+    '$PREFIX/lib32/libstdc++.so.6'\
+    '$PREFIX/lib32/libstdc++.so.6.0.34'\
+    '$PREFIX/lib32/libstdc++.so.6.0.34-gdb.py'\
+    '$PREFIX/lib32/libsupc++.a'\
+    '$PREFIX/lib32/libsupc++.la'\
     '$PREFIX/lib64/libatomic.a'\
     '$PREFIX/lib64/libatomic.la'\
     '$PREFIX/lib64/libatomic.so'\
     '$PREFIX/lib64/libatomic.so.1'\
     '$PREFIX/lib64/libatomic.so.1.2.0'\
-    '$PREFIX/lib64/libcc1.la'\
-    '$PREFIX/lib64/libcc1.so'\
-    '$PREFIX/lib64/libcc1.so.0'\
-    '$PREFIX/lib64/libcc1.so.0.0.0'\
     '$PREFIX/lib64/libgcc_s.so'\
     '$PREFIX/lib64/libgcc_s.so.1'\
     '$PREFIX/lib64/libitm.a'\
