@@ -22,7 +22,7 @@ export INFO="${GRAY}[${CYAN}i${GRAY}]${ENDCOLOR}"
 # TODO: seperate config
 WORKING_DIR="$BUILD_TOOL_PATH/workingdir"
 
-COMMON_FLAGS="-O3 -pipe"
+COMMON_FLAGS="-O3 -pipe -march=x86-64"
 CFLAGS="${COMMON_FLAGS}"
 CPPFLAGS="${COMMON_FLAGS}"
 CXXFLAGS="${COMMON_FLAGS}"
