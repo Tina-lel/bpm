@@ -353,7 +353,7 @@ install_package() {
     fi
 
     # Checks if COMPILE is true in case the source code must be compiled
-    if [[ "$COMPILE" == "true" ]]; then
+    if [[ "$COMPILE" == "true" || "$COMPILE" == "true_btskip" ]]; then
         echo -e "${INFO} Compiling source..."
         COMPILE_SRC
     fi
