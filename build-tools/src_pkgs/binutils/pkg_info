@@ -1,0 +1,132 @@
+# Package info (binutils)
+DESCRIPTION="Gnu Binary Utilities"
+VERSION="2.47"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+INSTALLED_FILES=(\
+    '$PREFIX/bin/addr2line'\
+    '$PREFIX/bin/ar'\
+    '$PREFIX/bin/as'\
+    '$PREFIX/bin/c++filt'\
+    '$PREFIX/bin/elfedit'\
+    '$PREFIX/bin/gp-archive'\
+    '$PREFIX/bin/gp-collect-app'\
+    '$PREFIX/bin/gp-display-html'\
+    '$PREFIX/bin/gp-display-src'\
+    '$PREFIX/bin/gp-display-text'\
+    '$PREFIX/bin/gprof'\
+    '$PREFIX/bin/gprofng'\
+    '$PREFIX/bin/gprofng-archive'\
+    '$PREFIX/bin/gprofng-collect-app'\
+    '$PREFIX/bin/gprofng-display-html'\
+    '$PREFIX/bin/gprofng-display-src'\
+    '$PREFIX/bin/gprofng-display-text'\
+    '$PREFIX/bin/gprofng-gmon'\
+    '$PREFIX/bin/ld'\
+    '$PREFIX/bin/ld.bfd'\
+    '$PREFIX/bin/nm'\
+    '$PREFIX/bin/objcopy'\
+    '$PREFIX/bin/objdump'\
+    '$PREFIX/bin/ranlib'\
+    '$PREFIX/bin/readelf'\
+    '$PREFIX/bin/size'\
+    '$PREFIX/bin/strings'\
+    '$PREFIX/bin/strip'\
+    '$PREFIX/etc/gprofng.rc'\
+    '$PREFIX/include/ansidecl.h'\
+    '$PREFIX/include/bfd.h'\
+    '$PREFIX/include/bfdlink.h'\
+    '$PREFIX/include/collectorAPI.h'\
+    '$PREFIX/include/ctf-api.h'\
+    '$PREFIX/include/ctf.h'\
+    '$PREFIX/include/diagnostics.h'\
+    '$PREFIX/include/dis-asm.h'\
+    '$PREFIX/include/libcollector.h'\
+    '$PREFIX/include/libfcollector.h'\
+    '$PREFIX/include/plugin-api.h'\
+    '$PREFIX/include/sframe-api.h'\
+    '$PREFIX/include/sframe.h'\
+    '$PREFIX/include/symcat.h'\
+    '$PREFIX/lib/bfd-plugins/libdep.so'\
+    '$PREFIX/lib/gprofng/libgp-collectorAPI.a'\
+    '$PREFIX/lib/gprofng/libgp-collectorAPI.la'\
+    '$PREFIX/lib/gprofng/libgp-collectorAPI.so'\
+    '$PREFIX/lib/gprofng/libgp-collector.so'\
+    '$PREFIX/lib/gprofng/libgp-heap.so'\
+    '$PREFIX/lib/gprofng/libgp-iotrace.so'\
+    '$PREFIX/lib/gprofng/libgp-sync.so'\
+    '$PREFIX/lib/libbfd.a'\
+    '$PREFIX/lib/libbfd.la'\
+    '$PREFIX/lib/libctf.a'\
+    '$PREFIX/lib/libctf.la'\
+    '$PREFIX/lib/libctf-nobfd.a'\
+    '$PREFIX/lib/libctf-nobfd.la'\
+    '$PREFIX/lib/libgprofng.a'\
+    '$PREFIX/lib/libgprofng.la'\
+    '$PREFIX/lib/libopcodes.a'\
+    '$PREFIX/lib/libopcodes.la'\
+    '$PREFIX/lib/libsframe.a'\
+    '$PREFIX/lib/libsframe.la'\
+    '$PREFIX/share/doc/gprofng'\
+    '$PREFIX/share/info/as.info'\
+    '$PREFIX/share/info/bfd.info'\
+    '$PREFIX/share/info/binutils.info'\
+    '$PREFIX/share/info/ctf-spec.info'\
+    '$PREFIX/share/info/dir'\
+    '$PREFIX/share/info/gprof.info'\
+    '$PREFIX/share/info/gprofng.info'\
+    '$PREFIX/share/info/ld.info'\
+    '$PREFIX/share/info/ldint.info'\
+    '$PREFIX/share/info/sframe-spec.info'\
+    '$PREFIX/share/man/man1/addr2line.1'\
+    '$PREFIX/share/man/man1/ar.1'\
+    '$PREFIX/share/man/man1/as.1'\
+    '$PREFIX/share/man/man1/c++filt.1'\
+    '$PREFIX/share/man/man1/dlltool.1'\
+    '$PREFIX/share/man/man1/elfedit.1'\
+    '$PREFIX/share/man/man1/gprof.1'\
+    '$PREFIX/share/man/man1/gprofng.1'\
+    '$PREFIX/share/man/man1/gprofng-archive.1'\
+    '$PREFIX/share/man/man1/gprofng-collect-app.1'\
+    '$PREFIX/share/man/man1/gprofng-display-gmon.1'\
+    '$PREFIX/share/man/man1/gprofng-display-html.1'\
+    '$PREFIX/share/man/man1/gprofng-display-src.1'\
+    '$PREFIX/share/man/man1/gprofng-display-text.1'\
+    '$PREFIX/share/man/man1/ld.1'\
+    '$PREFIX/share/man/man1/nm.1'\
+    '$PREFIX/share/man/man1/objcopy.1'\
+    '$PREFIX/share/man/man1/objdump.1'\
+    '$PREFIX/share/man/man1/ranlib.1'\
+    '$PREFIX/share/man/man1/readelf.1'\
+    '$PREFIX/share/man/man1/size.1'\
+    '$PREFIX/share/man/man1/strings.1'\
+    '$PREFIX/share/man/man1/strip.1'\
+    '$PREFIX/share/man/man1/windmc.1'\
+    '$PREFIX/share/man/man1/windres.1'\
+    '$PREFIX/x86_64-pc-linux-gnu')
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O binutils.tar.gz https://ftp.gnu.org/pub/pub/gnu/binutils/binutils-2.47.tar.gz
+    tar -xzf binutils.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --disable-nls --disable-werror --with-shared --prefix="$PREFIX"
+    make "$MAKEFLAGS"
+}
+
+INSTALL_PKG() {
+    make install
+}
