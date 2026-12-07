@@ -16,6 +16,6 @@ PREFIX="${PREFIX:-$HOME/bpm}"
 INSTALLED_FILES=('$PREFIX/bin/bpm_example') # TO BE REMOVED
 
 COMPILE_SRC() {
-    mkdir -p $PKG_DIR/build/bin
-    gcc -o $PKG_DIR/build/bin/bpm_example $CFLAGS $PKG_DIR/src/main.c
+    mkdir -p $PKG_DIR/build/usr/bin
+    gcc -o $PKG_DIR/build/usr/bin/bpm_example $CFLAGS $PKG_DIR/src/main.c
 }

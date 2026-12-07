@@ -133,7 +133,7 @@ DOWNLOAD_SRC() {
 
 COMPILE_SRC() {
     cd $PKG_DIR/src/
-    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --enable-languages=c,c++ --disable-bootstrap --disable-libsanitizer --disable-libquadmath --disable-libvtv --disable-libgomp --disable-libstdcxx-pch --enable-checking=release --prefix="$PKG_DIR/build"
+    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --enable-languages=c,c++ --disable-bootstrap --disable-libsanitizer --disable-libquadmath --disable-libvtv --disable-libgomp --disable-libstdcxx-pch --enable-checking=release --prefix="$PKG_DIR/build/usr"
     make "$MAKEFLAGS"
     make install
 }

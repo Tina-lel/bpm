@@ -13,15 +13,9 @@ ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
 
 PREFIX="${PREFIX:-$HOME/bpm}"
 
-INSTALLED_FILES=('$PREFIX/bin/flora')
-
 DOWNLOAD_SRC() {
     cd $PKG_DIR/src
     git clone --depth 1 https://github.com/Tina-lel/Flora
-}
-
-INSTALL_PKG() {
-    mkdir -p $PREFIX/bin/
-    chmod +x $PKG_DIR/src/Flora/flora
-    mv $PKG_DIR/src/Flora/flora $PREFIX/bin/
+    mkdir -p $PKG_DIR/build/usr/bin/
+    mv $PKG_DIR/src/Flora/flora $PKG_DIR/build/usr/bin/
 }

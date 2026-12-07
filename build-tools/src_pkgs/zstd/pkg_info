@@ -43,5 +43,5 @@ DOWNLOAD_SRC() {
 COMPILE_SRC() {
     cd $PKG_DIR/src/
     make "$MAKEFLAGS"
-    make PREFIX="$PKG_DIR/build" install
+    make PREFIX="$PKG_DIR/build/usr" install
 }
