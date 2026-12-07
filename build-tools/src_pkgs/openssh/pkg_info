@@ -21,8 +21,7 @@ DOWNLOAD_SRC() {
 
 COMPILE_SRC() {
     cd $PKG_DIR/src/
-    ./configure --prefix="$PKG_DIR/build/usr" --with-cflags="$CFLAGS"
+    ./configure --with-cflags="$CFLAGS" --disable-lastlog --disable-strip --prefix="/usr" --sbindir="/usr/bin" --sysconfdir="/etc/ssh"
     make "$MAKEFLAGS"
-    make install
-    mv "$PKG_DIR/build/usr/etc" "$PKG_DIR/build/"
+    make DESTDIR="$PKG_DIR/build" install
 }
