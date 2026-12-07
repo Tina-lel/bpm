@@ -359,18 +359,33 @@ install_package() {
     fi
 
     echo -e "${INFO} Installing package..."
-    if [[ "$ROOT_FOR_INSTALL" == "true" || "$override_ROOT_FOR_INSTALL" == "true" ]]; then
-        # this might be a security vulnurability, but its better than before xd
-        if command -v doas 2>&1 >/dev/null; then
-            doas bash -c "$(declare); INSTALL_PKG" 2>/dev/null
-        elif command -v sudo 2>&1 >/dev/null; then
-            sudo bash -c "$(declare); INSTALL_PKG" 2>/dev/null
-        fi
-    else
-        INSTALL_PKG
-    fi
+    #if [[ "$ROOT_FOR_INSTALL" == "true" || "$override_ROOT_FOR_INSTALL" == "true" ]]; then
+    #    # this might be a security vulnurability, but its better than before xd
+    #    if command -v doas 2>&1 >/dev/null; then
+    #        doas bash -c "$(declare); INSTALL_PKG" 2>/dev/null
+    #    elif command -v sudo 2>&1 >/dev/null; then
+    #        sudo bash -c "$(declare); INSTALL_PKG" 2>/dev/null
+    #    fi
+    #else
+    #    INSTALL_PKG
+    #fi
 
-    echo "INSTALLED_FILES=(${INSTALLED_FILES[*]})" >"$DIRMAIN/index/$package"
+    # At this point its going to become standard practice, that INSTALL_PKG will no longer be
+    # an individual function inside a package, but rather a standardized procedure
+    # in wich the package manager does nothing else but moving everything inside the packages
+    # build folder into the prefix, after tracking all the files in an array.
+    cd "$PKG_DIR/build" || {
+        echo -e "${ERROR} could not enter package path"
+        exit 1
+    }
+
+    # track the to be installed files
+    init_file_array=($(find -type f | sed 's/^\.\//$PREFIX\//g'))
+
+    # install the package inside the prefix
+    for i in *; do mkdir -p "$PREFIX/$i" && cp -fr "$i/"* "$PREFIX/$i/"; done
+
+    echo "INSTALLED_FILES=(${init_file_array[*]})" >"$DIRMAIN/index/$package"
     echo "DEPENDENCIES=(${DEPENDENCIES[*]})" >>"$DIRMAIN/index/$package"
     echo "ROOT_FOR_INSTALL=$ROOT_FOR_INSTALL" >>"$DIRMAIN/index/$package"
     echo "VERSION=$VERSION" >>"$DIRMAIN/index/$package"

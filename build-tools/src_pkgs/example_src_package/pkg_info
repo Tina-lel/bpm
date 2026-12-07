@@ -13,10 +13,11 @@ ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
 
 PREFIX="${PREFIX:-$HOME/bpm}"
 
-INSTALLED_FILES=('$PREFIX/bin/bpm_example')
+INSTALLED_FILES=('$PREFIX/bin/bpm_example') # TO BE REMOVED
 
 COMPILE_SRC() {
-    gcc -o $PKG_DIR/build/bpm_example $CFLAGS $PKG_DIR/src/main.c
+    mkdir -p $PKG_DIR/build/bin
+    gcc -o $PKG_DIR/build/bin/bpm_example $CFLAGS $PKG_DIR/src/main.c
 }
 
 INSTALL_PKG() {
