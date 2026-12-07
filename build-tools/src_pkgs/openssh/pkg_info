@@ -21,7 +21,12 @@ DOWNLOAD_SRC() {
 
 COMPILE_SRC() {
     cd $PKG_DIR/src/
+
     ./configure --with-cflags="$CFLAGS" --disable-lastlog --disable-strip --prefix="/usr" --sbindir="/usr/bin" --sysconfdir="/etc/ssh"
     make "$MAKEFLAGS"
     make DESTDIR="$PKG_DIR/build" install
+
+    mkdir -p "$PKG_DIR/build/etc/init.d"
+    mv "$PKG_DIR/src/sshd.initd" "$PKG_DIR/build/etc/init.d/sshd"
+    chmod +x "$PKG_DIR/build/etc/init.d/sshd"
 }

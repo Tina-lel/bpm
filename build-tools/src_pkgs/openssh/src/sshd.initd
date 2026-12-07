@@ -1,0 +1,12 @@
+#!/sbin/openrc-run
+
+command="/usr/bin/sshd"
+pidfile="/run/sshd.pid"
+
+start_pre() {
+    ebegin "Starting russian reverse shell"
+    mkdir -p "/var/empty"
+    checkpath --mode 0755 --directory "/var/empty"
+    /usr/bin/ssh-keygen -A
+}
+
