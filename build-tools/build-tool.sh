@@ -132,10 +132,9 @@ pkg_compile() {
         DOWNLOAD_SRC
     fi
     COMPILE_SRC
-    INSTALL_PKG
 
     mkdir -p "$WORKING_DIR/src_pkgs-bin/${1}_bin/build"
-    mv "$PREFIX/"* "$WORKING_DIR/src_pkgs-bin/${1}_bin/build/"
+    mv "$PKG_DIR/build/"* "$WORKING_DIR/src_pkgs-bin/${1}_bin/build/"
 
     echo "# Package info (${1}_bin)" >"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
     echo "# Compiled by build-tool on $(date +%Y-%m-%d\ %H:%m)" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
@@ -151,8 +150,6 @@ pkg_compile() {
     grep "PREFIX=\"" "$BUILD_TOOL_PATH/src_pkgs/$1/pkg_info" | head -n 1 >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
 
     echo "INSTALLED_FILES=(${INSTALLED_FILES[@]})" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
-
-    echo -e "INSTALL_PKG() {\n    cd \$PKG_DIR/build\n    for i in *; do mkdir -p \"\$PREFIX/\$i\" && cp -fr \"\$i/\"* \"\$PREFIX/\$i/\"; done\n}" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
 }
 
 build_all() {
