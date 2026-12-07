@@ -1,0 +1,28 @@
+# Package info (OpenSSH)
+DESCRIPTION="Open Secure Shell"
+VERSION="10.6p2"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O openssh.tar.gz https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.6p2.tar.gz
+    tar -xzf openssh.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./configure --prefix="$PKG_DIR/build/usr" --with-cflags="$CFLAGS"
+    make "$MAKEFLAGS"
+    make install
+    mv "$PKG_DIR/build/usr/etc" "$PKG_DIR/build/"
+}
