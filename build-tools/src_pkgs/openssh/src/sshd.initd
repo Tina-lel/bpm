@@ -7,10 +7,11 @@ start_pre() {
     ebegin "Starting russian reverse shell"
 
     mkdir -p "/var/empty"
-    if cat /etc/passwd | grep -q 22; then
-        adduser -h /var/empty -s /bin/false -u 22 sshd
+    chown root:root /var/empty
+
+    if ! cat /etc/passwd | grep -q 22; then
+        adduser -D -H -s /bin/false -u 22 sshd
     fi
-    checkpath --mode 0755 --directory "/var/empty"
 
     /usr/bin/ssh-keygen -A
 }
