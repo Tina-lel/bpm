@@ -45,10 +45,7 @@ DOWNLOAD_SRC() {
 
 COMPILE_SRC() {
     cd $PKG_DIR/src/
-    CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" ./configure --without-zenmap --prefix="$PREFIX"
+    CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" ./configure --without-zenmap --prefix="$PKG_DIR/build"
     make "$MAKEFLAGS"
-}
-
-INSTALL_PKG() {
     make install
 }

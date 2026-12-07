@@ -123,10 +123,7 @@ DOWNLOAD_SRC() {
 
 COMPILE_SRC() {
     cd $PKG_DIR/src/
-    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --disable-nls --disable-werror --with-shared --prefix="$PREFIX"
+    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --disable-nls --disable-werror --with-shared --prefix="$PKG_DIR/build"
     make "$MAKEFLAGS"
-}
-
-INSTALL_PKG() {
     make install
 }

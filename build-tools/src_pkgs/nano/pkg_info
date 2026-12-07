@@ -74,10 +74,7 @@ DOWNLOAD_SRC() {
 
 COMPILE_SRC() {
     cd $PKG_DIR/src/
-    CFLAGS="$CFLAGS" ./configure --prefix="$PREFIX"
+    CFLAGS="$CFLAGS" ./configure --prefix="$PKG_DIR/build"
     make "$MAKEFLAGS"
-}
-
-INSTALL_PKG() {
     make install
 }

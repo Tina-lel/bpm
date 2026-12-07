@@ -62,10 +62,7 @@ DOWNLOAD_SRC() {
 
 COMPILE_SRC() {
     cd $PKG_DIR/src/
-    ./configure CFLAGS="$CFLAGS" --with-shared --without-debug --without-manpages --enable-widec --with-termlib --prefix="$PREFIX"
+    ./configure CFLAGS="$CFLAGS" --with-shared --without-debug --without-manpages --enable-widec --with-termlib --prefix="$PKG_DIR/build"
     make "$MAKEFLAGS"
-}
-
-INSTALL_PKG() {
     make install
 }

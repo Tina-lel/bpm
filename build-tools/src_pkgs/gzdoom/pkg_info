@@ -36,10 +36,7 @@ DOWNLOAD_SRC() {
 COMPILE_SRC() {
     cd $PKG_DIR/src/gzdoom
     mkdir build && cd build
-    cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=$PREFIX
+    cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX="$PKG_DIR/build"
     make $MAKEFLAGS
-}
-
-INSTALL_PKG() {
     make install
 }

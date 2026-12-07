@@ -25,9 +25,6 @@ COMPILE_SRC() {
     cd $PKG_DIR/src/
     ./configure CFLAGS="$CFLAGS"
     make "$MAKEFLAGS"
-}
-
-INSTALL_PKG() {
-    mkdir -p $PREFIX/bin
-    cp $PKG_DIR/src/socat $PREFIX/bin/
+    mkdir -p $PKG_DIR/build/bin
+    mv $PKG_DIR/src/socat $PKG_DIR/build/bin/
 }
