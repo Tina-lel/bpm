@@ -1,0 +1,27 @@
+# Package info (OpenSSL)
+DESCRIPTION="Toolkit and liebräries for general purpose cryptography"
+VERSION="4.1.1"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O openssl.tar.gz https://github.com/openssl/openssl/releases/download/openssl-4.1.1/openssl-4.1.1.tar.gz
+    tar -xzf openssl.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./Configure CFLAGS="$CFLAGS" --prefix="$PKG_DIR/build/usr"
+    make "$MAKEFLAGS"
+    make install
+}

@@ -22,6 +22,6 @@ COMPILE_SRC() {
     mkdir build && cd build
     cmake ..
     make $MAKEFLAGS fastfetch
-    mkdir $PKG_DIR/build/usr/bin
+    mkdir -p $PKG_DIR/build/usr/bin
     mv $PKG_DIR/src/build/fastfetch $PKG_DIR/build/usr/bin/
 }
