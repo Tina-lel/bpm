@@ -4,7 +4,7 @@
 # Authors: Tina-lel and Justus0405
 # License: GNU General Public License v2.0
 # Upstream: https://github.com/Tina-lel/bpm
-# Dependencies : bash, curl/wget, tar, gzip
+# Dependencies : bash, curl/wget, tar, gzip, rsync
 #
 # bpm is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
 # without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR
@@ -383,7 +383,7 @@ install_package() {
     init_file_array=($(find -type f | sed 's/^\.\//$PREFIX\//g'))
 
     # install the package inside the prefix
-    for i in *; do mkdir -p "$PREFIX/$i" && cp -fr "$i/"* "$PREFIX/$i/"; done
+    for i in *; do mkdir -p "$PREFIX/$i" && rsync -aK "$i/"* "$PREFIX/$i/"; done
 
     echo "INSTALLED_FILES=(${init_file_array[*]})" >"$DIRMAIN/index/$package"
     echo "DEPENDENCIES=(${DEPENDENCIES[*]})" >>"$DIRMAIN/index/$package"
