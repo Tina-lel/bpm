@@ -13,19 +13,6 @@ ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
 
 PREFIX="${PREFIX:-$HOME/bpm}"
 
-INSTALLED_FILES=(\
-	'$PREFIX/bin/file'\
-	'$PREFIX/include/magic.h'\
-	'$PREFIX/lib/libmagic.la'\
-	'$PREFIX/lib/libmagic.so'\
-	'$PREFIX/lib/libmagic.so.1'\
-	'$PREFIX/lib/libmagic.so.1.0.0'\
-	'$PREFIX/lib/pkgconfig/libmagic.pc'\
-	'$PREFIX/share/man/man1/file.1'\
-	'$PREFIX/share/man/man3/libmagic.3'\
-	'$PREFIX/share/man/man4/magic.4'\
-	'$PREFIX/share/misc/magic.mgc')
-
 DOWNLOAD_SRC() {
     cd $PKG_DIR/src/
     wget -O file.tar.gz https://astron.com/pub/file/file-5.48.tar.gz
@@ -34,7 +21,7 @@ DOWNLOAD_SRC() {
 
 COMPILE_SRC() {
     cd $PKG_DIR/src/
-    ./configure CFLAGS="$CFLAGS" --prefix="$PKG_DIR/build/usr"
+    ./configure CFLAGS="$CFLAGS" --prefix="/usr"
     make "$MAKEFLAGS"
-    make install
+    make DESTDIR="$PKG_DIR/build" install
 }
