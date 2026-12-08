@@ -21,7 +21,7 @@ DOWNLOAD_SRC() {
 
 COMPILE_SRC() {
     cd $PKG_DIR/src/
-    ./configure CFLAGS="$CFLAGS" --with-shared --without-debug --enable-widec --with-termlib --enable-termcap --disable-database --with-fallbacks=vt100 --without-xterm-new --prefix="$PKG_DIR/build/usr"
+    ./configure CFLAGS="$CFLAGS" --with-shared --without-debug --enable-widec --with-termlib --enable-termcap --with-fallbacks=vt100 --without-xterm-new --prefix="/usr"
     make "$MAKEFLAGS"
-    make install
+    make DESTDIR="$PKG_DIR/build" install
 }
