@@ -380,7 +380,7 @@ install_package() {
     }
 
     # track the to be installed files
-    init_file_array=($(find -type f | sed 's/^\.\//$PREFIX\//g'))
+    init_file_array=($(find -type f,l | sed 's/^\.\//$PREFIX\//g'))
 
     # install the package inside the prefix
     for i in *; do mkdir -p "$PREFIX/$i" && rsync -aK "$i/"* "$PREFIX/$i/"; done
