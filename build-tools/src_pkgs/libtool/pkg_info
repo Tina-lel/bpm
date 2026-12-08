@@ -1,0 +1,27 @@
+# Package info (libtool)
+DESCRIPTION="Generic library support script for shared libraries."
+VERSION="2.6.2"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O libtool.tar.gz https://ftp.gnu.org/gnu/libtool/libtool-2.6.2.tar.gz
+    tar -xzf libtool.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --prefix="/usr"
+    make "$MAKEFLAGS"
+    make DESTDIR="$PKG_DIR/build" install
+}
