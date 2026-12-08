@@ -1,0 +1,28 @@
+# Package info (opendoas)
+DESCRIPTION="OpenBSD privelege elevation tool"
+VERSION="6.8.2"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O opendoas.tar.gz https://github.com/Duncaen/OpenDoas/archive/refs/tags/v6.8.2.tar.gz
+    tar -xzf opendoas.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./configure --prefix="/usr" --with-timestamp
+    sed -i '/chown/d' GNUmakefile # so we can install it inside the package without root access.
+    make "$MAKEFLAGS"
+    make DESTDIR="$PKG_DIR/build" install
+}
