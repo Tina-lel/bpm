@@ -21,7 +21,7 @@ DOWNLOAD_SRC() {
 
 COMPILE_SRC() {
     cd $PKG_DIR/src/
-    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --prefix="/usr" --disable-all-programs --enable-libmount --enable-libblkid --enable-libuuid
+    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --prefix="/usr" --disable-all-programs --enable-libmount --enable-libblkid --enable-libuuid --enable-libfdisk --enable-libsmartcols
     make "$MAKEFLAGS"
     make DESTDIR="$PKG_DIR/build" install
     find "$PKG_DIR/build/" -type d -empty -delete
