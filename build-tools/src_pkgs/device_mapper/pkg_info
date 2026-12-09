@@ -1,0 +1,27 @@
+# Package info (device_mapper)
+DESCRIPTION="Device mapper libraries"
+VERSION="2.03.44"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O lvm2.tar.gz https://sourceware.org/pub/lvm2/LVM2.2.03.44.tgz
+    tar -xzf lvm2.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --prefix="/usr"
+    make device-mapper "$MAKEFLAGS"
+    make DESTDIR="$PKG_DIR/build" install_device-mapper
+}
