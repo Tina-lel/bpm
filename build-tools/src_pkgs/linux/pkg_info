@@ -1,0 +1,29 @@
+# Package info (Linux)
+DESCRIPTION="Stable Linux kernel with default configuration"
+VERSION="7.3.8"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O linux.tar.xz https://cdn.kernel.org/pub/linux/kernel/v7.x/linux-7.3.8.tar.xz
+    tar -xJf linux.tar.xz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    make defconfig
+    make "$MAKEFLAGS"
+    make INSTALL_MOD_PATH="$PKG_DIR/build" modules_install
+    mkdir -p "$PKG_DIR/build/boot"
+    mv "vmlinux" "$PKG_DIR/build/boot/"
+}
