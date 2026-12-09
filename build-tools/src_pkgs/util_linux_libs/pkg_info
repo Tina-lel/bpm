@@ -1,0 +1,28 @@
+# Package info (util_linux_libs)
+DESCRIPTION="Clusterfuck of random libraries"
+VERSION="2.42.4"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O util_linux.tar.gz https://www.kernel.org/pub/linux/utils/util-linux/v2.42/util-linux-2.42.4.tar.gz
+    tar -xzf util_linux.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --prefix="/usr" --disable-all-programs --enable-libmount --enable-libblkid --enable-libuuid
+    make "$MAKEFLAGS"
+    make DESTDIR="$PKG_DIR/build" install
+    find "$PKG_DIR/build/" -type d -empty -delete
+}
