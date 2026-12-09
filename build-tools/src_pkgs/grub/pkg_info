@@ -1,6 +1,6 @@
 # Package info (GRUB)
 DESCRIPTION="GNU Bootloader"
-VERSION="2.14"
+VERSION="2.18-rc1"
 MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
 
 SORT="main"
@@ -15,14 +15,14 @@ PREFIX="${PREFIX:-$HOME/bpm}"
 
 DOWNLOAD_SRC() {
     cd $PKG_DIR/src/
-    wget -O grub.tar.gz https://ftp.gnu.org/gnu/grub/grub-2.14.tar.gz
+    wget -O grub.tar.gz https://gitlab.freedesktop.org/api/v4/projects/26558/packages/generic/source-assets/grub-2.18-rc1/grub-2.18~rc1.tar.gz
     tar -xzf grub.tar.gz --strip-components=1
 }
 
 COMPILE_SRC() {
     cd $PKG_DIR/src/
 
-    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --disable-werror --sbindir="/usr/bin" --sysconfdir="/etc" --prefix="/usr"
+    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --disable-werror --disable-nls --sbindir=/sbin --sysconfdir="/etc" --prefix="/usr" --with-platform=pc --with-platform=efi --disable-efiemu
     make "$MAKEFLAGS"
     make DESTDIR="$PKG_DIR/build" install
 
