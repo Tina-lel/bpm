@@ -22,7 +22,7 @@ DOWNLOAD_SRC() {
 COMPILE_SRC() {
     cd $PKG_DIR/src
 
-    ./configure CFLAGS="$CFLAGS " CXXFLAGS="$CXXFLAGS" --disable-werror --disable-nls --sbindir=/sbin --sysconfdir="/etc" --prefix="/usr" --enable-efiemu --with-platform=pc --target="i386"
+    ./configure CFLAGS="$CFLAGS " CXXFLAGS="$CXXFLAGS" --disable-werror --disable-nls --sbindir=/sbin --sysconfdir="/etc" --prefix="/usr" --enable-efiemu --with-platform=pc --target="x86_64"
     make "$MAKEFLAGS"
     make DESTDIR="$PKG_DIR/build" install
 
