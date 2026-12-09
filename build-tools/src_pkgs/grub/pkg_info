@@ -20,12 +20,12 @@ DOWNLOAD_SRC() {
 }
 
 COMPILE_SRC() {
-    cd $PKG_DIR/src/
+    cd $PKG_DIR/src
 
-    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --disable-werror --disable-nls --sbindir=/sbin --sysconfdir="/etc" --prefix="/usr" --with-platform=pc --with-platform=efi --disable-efiemu
+    ./configure CFLAGS="$CFLAGS " CXXFLAGS="$CXXFLAGS" --disable-werror --disable-nls --sbindir=/sbin --sysconfdir="/etc" --prefix="/usr" --enable-efiemu --with-platform=pc --target="i386"
     make "$MAKEFLAGS"
     make DESTDIR="$PKG_DIR/build" install
 
     mkdir -p "$PKG_DIR/build/etc/default"
-    mv "$PKG_DIR/src/grub" "$PKG_DIR/build/etc/default/"
+    mv "$PKG_DIR/src/grub.default" "$PKG_DIR/build/etc/default/grub"
 }
