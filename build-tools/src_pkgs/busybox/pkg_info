@@ -1,0 +1,36 @@
+# Package info (Busybox)
+DESCRIPTION="Busybox Binary + Symlinks"
+VERSION="1.38.0"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O busybox.tar.xz https://busybox.net/downloads/busybox-1.38.0.tar.bz2
+    tar -xJf busybox.tar.xz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    make defconfig
+
+    # This errors the compilation process on 1.38.0
+    sed -ie 's/CONFIG_TC=.*/CONFIG_TC=n/g' .config
+
+    # We dont want busybox init
+    sed -ie 's/CONFIG_INIT=.*/CONFIG_INIT=n/g' .config
+    sed -ie 's/CONFIG_LINUXRC=.*/CONFIG_LINUXRC=n/g' .config
+
+    make "$MAKEFLAGS"
+    make install
+    mv "$PKG_DIR/src/_install/"* "$PKG_DIR/build/"
+}
