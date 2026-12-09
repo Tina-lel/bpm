@@ -1,0 +1,32 @@
+# Package info (openrc)
+DESCRIPTION="OpenRC dependency based init system"
+VERSION="0.64.4"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O openrc.tar.xz https://github.com/OpenRC/openrc/archive/refs/tags/0.64.4.tar.gz
+    tar -xzf openrc.tar.xz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    meson setup build --prefix=/usr --sbindir=/sbin --sysconfdir=/etc --buildtype=release -Dbranding='"Snares"'
+    meson compile -C build
+    DESTDIR="$PKG_DIR/build" meson install -C build
+
+    # This is my muscle memory, so we include it :D
+    ln -s rc-service "$PKG_DIR/build/sbin/service"
+
+    ln -s /sbin/openrc-init "$PKG_DIR/build/sbin/init"
+}
