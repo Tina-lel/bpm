@@ -1,0 +1,31 @@
+# Package info (GRUB)
+DESCRIPTION="GNU Bootloader"
+VERSION="2.14"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O grub.tar.gz https://ftp.gnu.org/gnu/grub/grub-2.14.tar.gz
+    tar -xzf grub.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+
+    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --disable-werror --sbindir="/usr/bin" --sysconfdir="/etc" --prefix="/usr"
+    make "$MAKEFLAGS"
+    make DESTDIR="$PKG_DIR/build" install
+
+    mkdir -p "$PKG_DIR/build/etc/default"
+    mv "$PKG_DIR/src/grub" "$PKG_DIR/build/etc/default/"
+}
