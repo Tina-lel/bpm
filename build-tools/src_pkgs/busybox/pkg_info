@@ -16,7 +16,7 @@ PREFIX="${PREFIX:-$HOME/bpm}"
 DOWNLOAD_SRC() {
     cd $PKG_DIR/src/
     wget -O busybox.tar.xz https://busybox.net/downloads/busybox-1.38.0.tar.bz2
-    tar -xJf busybox.tar.xz --strip-components=1
+    tar -xjf busybox.tar.xz --strip-components=1
 }
 
 COMPILE_SRC() {
