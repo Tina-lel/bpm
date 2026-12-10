@@ -1,0 +1,27 @@
+# Package info (brotli)
+DESCRIPTION="Generic-purpose lossless compression algorithm by google"
+VERSION="1.2.1"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O brotli.tar.gz https://github.com/google/brotli/archive/refs/tags/v1.2.1.tar.gz
+    tar -xzf brotli.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    cmake -B build -DCMAKE_BUILD_TYPE=None -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_SHARED_LIBS=ON
+    cmake --build build
+    DESTDIR="$PKG_DIR/build" cmake --install build
+}

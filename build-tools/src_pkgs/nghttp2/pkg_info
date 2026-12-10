@@ -1,0 +1,27 @@
+# Package info (nghttp2)
+DESCRIPTION="HTTP/2 C library and tools"
+VERSION="1.71.0"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O nghttp2.tar.gz https://github.com/nghttp2/nghttp2/releases/download/v1.71.0/nghttp2-1.71.0.tar.gz
+    tar -xzf nghttp2.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --prefix="/usr" --sysconfdir="/etc" --localstatedir="/var" --disable-examples --disable-http3 --disable-werror --enable-threads --without-systemd --without-libbpf --without-libnghttp3 --without-libngtcp2 --without-mruby --without-neverbleed
+    make "$MAKEFLAGS"
+    make DESTDIR="$PKG_DIR/build" install
+}

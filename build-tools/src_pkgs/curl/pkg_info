@@ -1,0 +1,27 @@
+# Package info (curl)
+DESCRIPTION="Command line tool and library for transferring data with URLs"
+VERSION="8.24.0"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O curl.tar.gz https://curl.se/download/curl-8.24.0.tar.gz
+    tar -xzf curl.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./configure CFLAGS="$CFLAGS" --prefix="/usr" --sysconfdir="/etc" --enable-unix-sockets --with-libidn2 --with-nghttp2 --with-openssl --disable-ldap --with-pic --enable-websockets --without-libssh2
+    make "$MAKEFLAGS"
+    make DESTDIR="$PKG_DIR/build" install
+}
