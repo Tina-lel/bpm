@@ -14,6 +14,7 @@ RUN dnf -y install \
         gawk \
         git \
         gzip \
+        jq \
         shadow-utils \
         tar \
         tzdata \
@@ -32,6 +33,7 @@ WORKDIR /home/builder
 
 # Transfer all files which are not inside the .dockerignore with the correct user permissions
 COPY --chown=builder:builder ./entrypoint.sh /usr/local/bin/entrypoint.sh
+COPY --chown=builder:builder ./index.html /usr/local/share/bpm-builder/index.html
 
 # Start the entrypoint script
-CMD ["bash","entrypoint.sh"]
+CMD ["bash", "/usr/local/bin/entrypoint.sh"]

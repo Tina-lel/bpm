@@ -87,6 +87,8 @@ log() {
 # let pullChanges handle the updating. No need to clone the whole thing again on
 # every container restart, git is perfectly capable of doing that for us :3
 cloneRepo() {
+    cd "/home/builder" || log "Could not enter builder home directory" "error"
+
     if [[ -d "./bpm" ]]; then
         log "${repoURL} is already cloned, skipping..." "info"
         return 0
@@ -107,7 +109,68 @@ createPackages() {
 # mirror-data folder, which is the bind mount shared with the nginx mirror.
 movePackages() {
     cd "/home/builder/bpm/build-tools" || log "Could not enter build tool path" "error"
+    log "Moving build packages to mirror..." "info"
     mv "pkgs/"* "/home/builder/mirror-data/"
+    log "Successfully moved build packages to mirror" "success" "inline"
+}
+
+# Read one value out of a build tool .info file
+# e.g. VERSION="69.420" or DESCRIPTION="Your Mom".
+getPackageInfo() {
+    local line
+    line="$(grep -m1 "^$2=" "$1")" || return 0
+    line="${line#*=}"
+    line="${line#\"}"
+    line="${line%\"}"
+    printf '%s' "${line}"
+}
+
+# The mirror page is static and lives in the image, only the data changes per build via json.
+generateIndex() {
+    local source="/home/builder/bpm/build-tools/tmp"
+    local release="/home/builder/mirror-data"
+    local commit
+    commit="$(git -C /home/builder/bpm rev-parse HEAD)" || log "Could not read current commit" "error"
+
+    local records=() info sort pkg version description
+
+    log "Generating index..." "info"
+
+    # Go trough every .info file.
+    # The path is tmp/<sort>/<package>.info
+    # so the folder name is the sort and the file name is the package.
+    # Each entry becomes a card in the page.
+    # NOTE: Each .info file gets copied next to the tarball so the metadata link works.
+    for info in "$source"/*/*.info; do
+        [[ -f "$info" ]] || continue
+        sort="$(basename "$(dirname "$info")")"
+        pkg="$(basename "$info" .info)"
+
+        # Publish the metadata for browser viewing next to each package tarball.
+        mkdir -p "$release/$sort"
+        cp -f "$info" "$release/$sort/$pkg.info" || log "Could not copy $info into release" "error"
+
+        version="$(getPackageInfo "$info" VERSION)"
+        description="$(getPackageInfo "$info" DESCRIPTION)"
+
+        records+=("$(jq -nc --arg sort "$sort" --arg name "$pkg" \
+            --arg version "${version:-unknown}" \
+            --arg description "${description:-No description.}" \
+            '{sort:$sort, name:$name, version:$version, description:$description}')") ||
+            log "Could not write metadata for $pkg" "error"
+    done
+
+    # ${records} holds one compact JSON object per package. printf feeds them to
+    # jq one line at a time and jq -s slurps them into the final document with
+    # the branch/commit/date wrapper.
+    # NOTE: time is kept as UTC because yes.
+    printf '%s\n' "${records[@]}" | jq -s --arg branch "${branch}" --arg commit "${commit}" \
+        --arg generated "$(date -u '+%Y-%m-%d %H:%M UTC')" \
+        '{branch:$branch, commit:$commit, generated:$generated, packages:.}' \
+        >"$release/index.json" || log "Could not generate index.json" "error"
+
+    cp -f /usr/local/share/bpm-builder/index.html "$release/index.html" || log "Could not copy index.html into release" "error"
+    log "Successfully generated index" "success" "inline"
 }
 
 # Clean after yourself would ya?
@@ -119,7 +182,9 @@ deleteBuildCache() {
 # Delete the previous build from the mirror folder before dropping the new one in.
 # this runs after createPackages (so a failed build doesn't leave you with an empty mirror).
 deleteCurrentBuilds() {
+    log "Removing current builds..." "info"
     rm -rf "/home/builder/mirror-data/"*
+    log "Successfully removed current builds" "success" "inline"
 }
 
 # Pull the latest changes from the configured branch. --ff-only tells git to
@@ -128,12 +193,15 @@ deleteCurrentBuilds() {
 # something is extremely wrong.
 pullChanges() {
     cd "/home/builder/bpm" || log "Could not enter bpm path" "error"
+    log "Pulling ${repoURL}" "info"
     git pull --ff-only --quiet origin "${branch}" || log "Could not pull changes" "error"
+    log "Successfully pulled ${repoURL}" "success" "inline"
 }
 
 # Compare the commit we are on right now with the one we built last.
 compareChanges() {
     local currentCommit
+    log "Comparing changes..." "info"
     currentCommit="$(git -C /home/builder/bpm rev-parse HEAD)" || log "Could not read current commit" "error"
 
     # build if never built before, or if HEAD differs from the last built commit
@@ -145,22 +213,25 @@ compareChanges() {
 # marker stays untouched and the next poll tries the whole thing again, and again, and again.
 markBuildComplete() {
     local builtCommit
+    log "Marking build complete..." "info"
     builtCommit="$(git -C /home/builder/bpm rev-parse HEAD)" || log "Could not read built commit" "error"
     printf '%s\n' "${builtCommit}" >"${lastCommit}"
+    log "Successfully marked build complete" "success" "inline"
 }
 
 # The whole program in one place:
 #   1. make sure the repo exists and is up to date
 #   2. check if there is anything new to build and bail out early if not
-#   3. build everything, swap the mirror contents, clean up the build cache
-#   4. record the built commit and sleep until the next poll
+#   3. build everything, swap the mirror contents, refresh the index
+#   4. clean up the build cache, record the built commit and sleep until the next poll
 main() {
     cloneRepo
     pullChanges
 
     # See compareChanges()
     if ! compareChanges; then
-        log "No changes since last build, skipping" "info"
+        log "No changes since last build, skipping..." "info" "inline"
+        log "Waiting ${pollInterval}s..." "info"
         sleep "${pollInterval}"
         return 0
     fi
@@ -168,12 +239,16 @@ main() {
     createPackages
     deleteCurrentBuilds
     movePackages
+    generateIndex
     deleteBuildCache
 
     markBuildComplete
+    log "Waiting ${pollInterval}s..." "info"
     sleep "${pollInterval}"
 }
 
 ### PROGRAM START ###
 
-main
+while true; do
+    main
+done

@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>bpm packages</title>
+<style>
+:root {
+  /* Catppuccin Mocha */
+  --rosewater: #f5e0dc;
+  --flamingo: #f2cdcd;
+  --pink: #f5c2e7;
+  --mauve: #cba6f7;
+  --red: #f38ba8;
+  --maroon: #eba0ac;
+  --peach: #fab387;
+  --yellow: #f9e2af;
+  --green: #a6e3a1;
+  --teal: #94e2d5;
+  --sky: #89dceb;
+  --sapphire: #74c7ec;
+  --blue: #89b4fa;
+  --lavender: #b4befe;
+  --text: #cdd6f4;
+  --subtext1: #bac2de;
+  --subtext0: #a6adc8;
+  --overlay2: #9399b2;
+  --overlay1: #7f849c;
+  --overlay0: #6c7086;
+  --surface2: #585b70;
+  --surface1: #45475a;
+  --surface0: #313244;
+  --base: #1e1e2e;
+  --mantle: #181825;
+  --crust: #11111b;
+
+  --font: -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, Cantarell, Ubuntu, roboto, noto, helvetica, arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { color-scheme: dark; }
+body {
+  margin: 0;
+  background: var(--base);
+  color: var(--text);
+  font-family: var(--font);
+  line-height: 1.6;
+}
+::selection { background: var(--surface2); color: var(--text); }
+a { color: var(--blue); text-decoration: none; }
+a:hover { color: var(--lavender); text-decoration: underline; }
+code {
+  padding: .1em .35em;
+  background: var(--surface0);
+  border-radius: 4px;
+  font-family: inherit;
+  font-size: .9em;
+}
+.wrap { width: min(980px, calc(100% - 2rem)); margin-inline: auto; }
+header {
+  padding: 2.5rem 0 1.5rem;
+  border-bottom: 1px solid var(--surface0);
+}
+h1 {
+  margin: 0;
+  font-size: clamp(1.8rem, 4vw, 2.6rem);
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+h1 span { color: var(--blue); font-weight: 400; }
+.meta { margin: .5rem 0 1.25rem; color: var(--subtext0); font-size: .9rem; }
+.filter { display: flex; align-items: center; gap: .75rem; max-width: 34rem; }
+.filter label { color: var(--subtext1); font-size: .875rem; font-weight: 500; }
+.filter input {
+  flex: 1;
+  min-width: 0;
+  padding: .55rem .7rem;
+  border: 1px solid var(--surface1);
+  border-radius: 4px;
+  background: var(--mantle);
+  color: var(--text);
+  font: inherit;
+  font-size: .9rem;
+}
+.filter input::placeholder { color: var(--overlay1); }
+.filter input:focus {
+  border-color: var(--blue);
+  outline: 1px solid var(--blue);
+  outline-offset: 1px;
+}
+main { padding: 1.5rem 0 3rem; }
+.sort { margin-top: 2rem; }
+.sort-head {
+  padding-bottom: .4rem;
+  border-bottom: 1px solid var(--surface0);
+}
+.sort h2 { margin: 0; color: var(--lavender); font-size: 1.05rem; font-weight: 600; }
+.sort h2 span { margin-left: .45rem; color: var(--overlay1); font-size: .8rem; font-weight: 400; }
+.packages {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: .75rem;
+  margin: .85rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.package {
+  padding: .9rem 1rem;
+  background: var(--mantle);
+  border: 1px solid var(--surface0);
+  border-radius: 6px;
+}
+.package:hover { border-color: var(--surface2); }
+.package-top { display: flex; align-items: baseline; gap: .5rem; flex-wrap: wrap; }
+.package-name { color: var(--text); font-weight: 600; }
+.package-name:hover { color: var(--blue); }
+.version { margin-left: auto; color: var(--green); font-size: .8rem; }
+.badge {
+  color: var(--peach);
+  font-size: .7rem;
+  font-weight: 600;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.description { min-height: 2.4em; margin: .35rem 0 .6rem; color: var(--subtext0); font-size: .875rem; }
+.links { display: flex; gap: .8rem; font-size: .8rem; }
+.links a { color: var(--mauve); }
+.empty { margin-top: 1.5rem; color: var(--subtext0); }
+[hidden] { display: none !important; }
+@media (max-width: 600px) {
+  header { padding-top: 2rem; }
+  .filter { align-items: stretch; flex-direction: column; gap: .35rem; }
+  .packages { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>bpm <span>packages</span></h1>
+    <p class="meta">branch <code id="branch">…</code> · commit <code id="commit">…</code> · <span id="total">0</span> packages · updated <code id="generated">…</code></p>
+    <div class="filter">
+      <label for="filter">Filter</label>
+      <input id="filter" type="search" placeholder="name, version, description…" autocomplete="off" spellcheck="false">
+    </div>
+  </div>
+</header>
+<main class="wrap" id="sorts"></main>
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const make = (tag, className, text) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (text !== undefined) element.textContent = text;
+    return element;
+  };
+
+  let data;
+  try {
+    data = await (await fetch("index.json", { cache: "no-store" })).json();
+  } catch (error) {
+    $("sorts").append(make("p", "empty", "Could not load index.json."));
+    return;
+  }
+
+  const packages = data.packages || [];
+  $("branch").textContent = data.branch || "unknown";
+  $("commit").textContent = (data.commit || "").slice(0, 12);
+  $("total").textContent = packages.length;
+  $("generated").textContent = data.generated || "unknown";
+
+  const preferred = ["main", "extra", "bin"];
+  const rank = (sort) => {
+    const index = preferred.indexOf(sort);
+    return index === -1 ? preferred.length : index;
+  };
+
+  const sorts = [...new Set(packages.map((pkg) => pkg.sort))].sort(
+    (a, b) => rank(a) - rank(b) || a.localeCompare(b),
+  );
+
+  for (const sort of sorts) {
+    const entries = packages
+      .filter((pkg) => pkg.sort === sort)
+      .sort((a, b) => a.name.localeCompare(b.name));
+
+    const section = make("section", "sort");
+    section.id = sort;
+
+    const head = make("div", "sort-head");
+    const title = make("h2", null, `${sort} `);
+    title.append(make("span", null, `${entries.length} package${entries.length === 1 ? "" : "s"}`));
+    head.append(title);
+
+    const list = make("ul", "packages");
+
+    for (const pkg of entries) {
+      const archive = `${encodeURIComponent(sort)}/${encodeURIComponent(pkg.name)}.tar.gz`;
+      const item = make("li", "package");
+      item.dataset.search = `${pkg.name} ${pkg.version || ""} ${pkg.description || ""}`.toLowerCase();
+
+      const top = make("div", "package-top");
+      const name = make("a", "package-name", pkg.name);
+      name.href = archive;
+      top.append(name, make("span", "version", pkg.version || "unknown"));
+      if (sort === "bin" || (pkg.version || "").endsWith("-bin")) {
+        top.append(make("span", "badge", "binary"));
+      }
+
+      const description = make("p", "description", pkg.description || "No description.");
+      const links = make("div", "links");
+      const download = make("a", null, "download");
+      download.href = archive;
+      const metadata = make("a", null, "metadata");
+      metadata.href = `${encodeURIComponent(sort)}/${encodeURIComponent(pkg.name)}.info`;
+      links.append(download, metadata);
+
+      item.append(top, description, links);
+      list.append(item);
+    }
+
+    section.append(head, list);
+    $("sorts").append(section);
+  }
+
+  const empty = make("p", "empty", "No packages match that filter.");
+  empty.id = "empty";
+  empty.hidden = true;
+  $("sorts").append(empty);
+
+  const filter = $("filter");
+  const items = Array.from(document.querySelectorAll(".package"));
+  filter.addEventListener("input", () => {
+    const query = filter.value.trim().toLowerCase();
+    let visible = 0;
+    for (const item of items) {
+      const match = query === "" || item.dataset.search.includes(query);
+      item.hidden = !match;
+      if (match) visible++;
+    }
+    empty.hidden = visible !== 0;
+  });
+})();
+</script>
+</body>
+</html>
