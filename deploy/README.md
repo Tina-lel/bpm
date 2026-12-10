@@ -34,7 +34,7 @@ cd bpm/deploy/builder
 ./make.sh
 ```
 
-> [!INFO]
+> [!NOTE]
 > The mirror is then available at `http://127.0.0.1:8080`.
 > The first build takes a while at large sizes.
 
@@ -50,7 +50,7 @@ BUILD_BINARIES  also build binary packages
 TZ              container timezone
 ```
 
-> [!INFO]
+> [!NOTE]
 > The builder only rebuilds when the tracked commit changes.
 > The last built commit is stored in `builder/builder-data/.lastCommit`.
 
@@ -62,6 +62,6 @@ TZ              container timezone
 ./kill.sh
 ```
 
-> [!INFO]
+> [!NOTE]
 > The mirror only listens on localhost.
 > Change the port binding in `mirror/docker-compose.yml` if you want to expose it.
