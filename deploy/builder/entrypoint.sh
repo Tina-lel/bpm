@@ -128,7 +128,7 @@ deleteCurrentBuilds() {
 # something is extremely wrong.
 pullChanges() {
     cd "/home/builder/bpm" || log "Could not enter bpm path" "error"
-    git pull --branch "${branch}" --ff-only --quiet || log "Could not pull changes" "error"
+    git pull --ff-only --quiet origin "${branch}" || log "Could not pull changes" "error"
 }
 
 # Compare the commit we are on right now with the one we built last.
