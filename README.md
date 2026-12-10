@@ -43,7 +43,7 @@ operations:
     bpm add     [package(s)]
     bpm del     [package(s)]
     bpm update
-    bpm upgrade
+    bpm upgrade (--bpm)
     bpm config
     bpm clean
     bpm depclean

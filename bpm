@@ -840,7 +840,7 @@ help_message() {
     echo -e "    bpm add     [package(s)]"
     echo -e "    bpm del     [package(s)]"
     echo -e "    bpm update"
-    echo -e "    bpm upgrade"
+    echo -e "    bpm upgrade (--bpm)"
     echo -e "    bpm config"
     echo -e "    bpm clean"
     echo -e "    bpm depclean"
