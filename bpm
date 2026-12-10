@@ -113,7 +113,8 @@ check_args() {
         exec_conf
         #update_packagelist
         check_packagelist
-        upgrade_packages
+        shift
+        upgrade_packages "$@"
         ;;
     "config")
         create_conf
@@ -614,6 +615,26 @@ check_packagelist() {
 # If there are packages to upgrade, it calls the add_packages function to handle the upgrade
 # If no packages need upgrading, it prints a message indicating there's nothing to do
 upgrade_packages() {
+    local arguments=("$@")
+
+    case "$arguments" in
+    "--bpm")
+        echo -e "${INFO} Upgrading bpm in place"
+        if command -v curl >/dev/null 2>&1; then
+            curl -o - https://raw.githubusercontent.com/Tina-lel/bpm/refs/heads/stable/bpm > "${BASH_SOURCE[0]}"
+        else
+            wget -O - https://raw.githubusercontent.com/Tina-lel/bpm/refs/heads/stable/bpm > "${BASH_SOURCE[0]}"
+        fi
+        exit 0
+        ;;
+    "")
+        ;;
+    *)
+        echo -e "${ERROR} '$arguments' not understood."
+        exit 1
+        ;;
+    esac
+
     if [[ -z "$(ls -A $DIRMAIN/index/)" ]]; then
         echo -e "${ERROR} No packages installed"
         exit 1
