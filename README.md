@@ -35,6 +35,10 @@ cd bpm/
 ./install.sh
 ```
 
+## Mirror
+
+Want to host your own package mirror? See [deploy/README.md](deploy/README.md).
+
 ## Usage
 
 ```plaintext
