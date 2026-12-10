@@ -25,5 +25,5 @@ COMPILE_SRC() {
     make "$MAKEFLAGS"
     make INSTALL_MOD_PATH="$PKG_DIR/build" INSTALL_MOD_STRIP=1 modules_install
     mkdir -p "$PKG_DIR/build/boot"
-    mv "arch/x86_64/boot/bzImage" "$PKG_DIR/build/boot/vmlinuz-linux"
+    mv "arch/x86/boot/bzImage" "$PKG_DIR/build/boot/vmlinuz-linux"
 }
