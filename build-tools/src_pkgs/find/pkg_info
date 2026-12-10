@@ -1,0 +1,27 @@
+# Package info (find)
+DESCRIPTION="GNU findutils"
+VERSION="4.11.0"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O findutils.tar.xz https://ftp.gnu.org/gnu/findutils/findutils-4.11.0.tar.xz
+    tar -xJf findutils.tar.xz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./configure CFLAGS="$CFLAGS" --prefix="/usr"
+    make "$MAKEFLAGS"
+    make DESTDIR="$PKG_DIR/build" install
+}
