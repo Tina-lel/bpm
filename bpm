@@ -125,7 +125,7 @@ check_args() {
         ;;
     "depclean")
         exec_conf
-        clean_comp_deps
+        clean_deps
         ;;
     "search")
         exec_conf
@@ -675,32 +675,48 @@ clean_cache() {
     rm -rf "$WORKING_DIR"
 }
 
-# Starts the process of cleaning up unnecessary or unused compilation dependencies
+# Starts the process of cleaning up unnecessary or unused dependencies
 # Initializes an array to hold the packages that are safe to delete
 #
 # Changes the current directory to the index directory; if it fails, it prints an error and exits
 #
 # Iterates through all the package index files:
 # - Sources each package's index to check if it has the COMP_DEP flag set to true
-# - If COMP_DEP is true, the package is added to the list of packages to be safely deleted and resets COMP_DEP
+# TODO CHANGE THIS LINE - If DEP is true, the package is added to the list of packages to be safely deleted and resets COMP_DEP
 #
 # After identifying the packages to delete, it calls the del_packages function to remove them
-clean_comp_deps() {
+clean_deps() {
     safe_to_del=()
+    need_to_keep=()
+    deps=()
 
     cd "$DIRMAIN/index/" || {
         echo -e "failed to change dir"
         exit 1
     }
 
+    echo -e "${INFO} Performing dependency resolution"
     for info in *; do
         source "$DIRMAIN/index/$info"
-        if [[ "$COMP_DEP" == "true" ]]; then
-            safe_to_del+=("$info")
-            COMP_DEP=""
+        if [[ "$DEP" == "true" ]]; then
+            deps+=("$info")
+            for info_circular in *; do
+                source "$DIRMAIN/index/$info_circular"
+                if [[ " ${DEPENDENCIES[@]} " =~ [[:space:]]${info}[[:space:]] ]]; then
+                    need_to_keep+=("$info")
+               	fi
+            done
+            unset "DEP"
         fi
     done
-    del_packages "${safe_to_del[@]}"
+    #echo -e "${INFO} List of dependencies: ${deps[@]}"
+    #echo -e "${INFO} Need to keep: ${need_to_keep[@]}"
+    safe_to_del=( $(sed 's/,/\n/g' <(printf "%s\n" "${deps[@]}" "${need_to_keep[@]}") | sort | uniq -u) )
+    if [[ "${#safe_to_del}" == 0 ]]; then
+        echo -e "${SUCCESS} No Orphans to remove"
+    else
+        del_packages "${safe_to_del[@]}"
+    fi
 }
 
 # Searches for a package in the remote package list based on a specified search term
