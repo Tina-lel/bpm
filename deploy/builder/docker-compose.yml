@@ -1,0 +1,17 @@
+services:
+  builder:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: "bpm-builder"
+    restart: "unless-stopped"
+    user: "1000:1000"
+    volumes:
+      - ./builder-data:/home/builder
+      - ../mirror/mirror-data:/home/builder/mirror-data
+    environment:
+      REPO_URL: https://github.com/Tina-lel/bpm.git
+      BRANCH: stable
+      POLL_INTERVAL: "60"
+      BUILD_BINARIES: "false"
+      TZ: Europe/Berlin

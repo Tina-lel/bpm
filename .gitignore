@@ -1,3 +1,6 @@
 pkgs/
 tmp/
 workingdir/
+deploy-testing/
+builder-data/
+mirror-data/
