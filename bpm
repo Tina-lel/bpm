@@ -676,15 +676,23 @@ clean_cache() {
 }
 
 # Starts the process of cleaning up unnecessary or unused dependencies
-# Initializes an array to hold the packages that are safe to delete
+# Initializes three arrays. the final list to delete, the ones we need to keep and all
+# dependencies in the system.
 #
 # Changes the current directory to the index directory; if it fails, it prints an error and exits
 #
 # Iterates through all the package index files:
-# - Sources each package's index to check if it has the COMP_DEP flag set to true
-# TODO CHANGE THIS LINE - If DEP is true, the package is added to the list of packages to be safely deleted and resets COMP_DEP
+# - Sources each package's index to check if it has the DEP flag set to true
+# - If DEP is true, the package is a dependency and added to the deps array
+#   then we perform dependency resolution, to see if any package depends on it
+#   by going through all package index files again, to check if one of them has
+#   our package in the DEPENDENCIES array. If yes, add it to the need_to_keep array
+#   lastly, unset DEP, so it doesnt influence the next iteration in the for loop.
 #
-# After identifying the packages to delete, it calls the del_packages function to remove them
+# Then we _simply_ substract the need_to_keep array from the deps array,
+# to get a list of dependencies that are no longer needed by any installed package.
+# Then call the del_packages function to remove them, or not, if there are no package to be removed
+
 clean_deps() {
     safe_to_del=()
     need_to_keep=()
