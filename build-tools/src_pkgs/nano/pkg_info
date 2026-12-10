@@ -6,7 +6,7 @@ MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
 SORT="main"
 
 COMPILE_DEPENDENCIES=()
-DEPENDENCIES=("bzip2_bin" "zstd_bin" "ncurses_bin" "xz_utils_bin" "libseccomp_bin")
+DEPENDENCIES=("bzip2" "zstd" "ncurses" "xz_utils" "libseccomp")
 DOWNLOAD="true"
 COMPILE="true"
 ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
