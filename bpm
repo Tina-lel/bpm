@@ -459,8 +459,9 @@ del_packages() {
 
             for info in *; do
                 source "$DIRMAIN/index/$info"
-                if [[ " ${DEPENDENCIES[*]} " =~ [[:space:]]${package}[[:space:]] ]]; then
-                    echo -e "${WARNING} $info depends on $package!"
+                if [[ " ${DEPENDENCIES[*]} " =~ [[:space:]]${package}[[:space:]] || " ${DEPENDENCIES[*]} " =~ [[:space:]]${package::-4}[[:space:]] ]]; then
+                    echo -e "${WARNING} $info depends on $package !!!"
+                    echo -e "${WARNING} You should probably not continue !!!"
                 fi
             done
         fi
@@ -716,7 +717,7 @@ clean_deps() {
             deps+=("$info")
             for info_circular in *; do
                 source "$DIRMAIN/index/$info_circular"
-                if [[ " ${DEPENDENCIES[@]} " =~ [[:space:]]${info}[[:space:]] ]]; then
+                if [[ " ${DEPENDENCIES[@]} " =~ [[:space:]]${info}[[:space:]] || " ${DEPENDENCIES[@]} " =~ [[:space:]]${info::-4}[[:space:]] ]]; then
                     need_to_keep+=("$info")
                	fi
             done
