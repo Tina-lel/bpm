@@ -227,7 +227,10 @@ add_packages() {
             if [[ "${#DEPENDENCIES[@]}" != 0 ]]; then
                 for dep in "${DEPENDENCIES[@]}"; do
                     if [[ "$PREFER_BINS" == "true" ]]; then
-                        dep="${dep}_bin"
+                        # Ensure the dependency is compiled and the binary packet actually exists
+                        if [[ "$(grep -w 'COMPILE=' "$DIRMAIN/remote/${dep}.info")" == "COMPILE=\"true\"" && -f "$DIRMAIN/remote/${dep}_bin.info" ]]; then
+                            dep="${dep}_bin"
+                        fi
                     fi
                     if [[ ! -f "$DIRMAIN/index/$dep" ]]; then
                         echo "DEP=\"true\"" | cat - $DIRMAIN/remote/$dep.info >"$WORKING_DIR/$dep.info"
