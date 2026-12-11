@@ -4,3 +4,6 @@ workingdir/
 deploy-testing/
 builder-data/
 mirror-data/
+cache/
+buildroot/
+out/

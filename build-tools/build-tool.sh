@@ -29,6 +29,9 @@ CXXFLAGS="${COMMON_FLAGS}"
 MAKEFLAGS="-j$(nproc)"
 RUSTFLAGS="--release -j $(nproc)"
 
+# Snares variables
+SNARES_DIR="$BUILD_TOOL_PATH/snares"
+
 set -e
 
 # Functions
@@ -49,6 +52,9 @@ check_args() {
     "clean")
         shift
         clean "$@"
+        ;;
+    "snares")
+        build_snares
         ;;
     "help")
         help_message
@@ -308,6 +314,20 @@ clean() {
         echo -e "${INFO} Deleting workingdir/usr folder"
         rm -rf "workingdir/usr"
         ;;
+    "--snares")
+        echo -e "${INFO} Deleting snares/cache folder"
+        rm -rf "snares/cache"
+        echo -e "${INFO} Deleting snares/out folder"
+        rm -rf "snares/out"
+        ;;
+    "--snares-all")
+        echo -e "${INFO} Deleting snares/cache folder"
+        rm -rf "snares/cache"
+        echo -e "${INFO} Deleting snares/out folder"
+        rm -rf "snares/out"
+        echo -e "${INFO} Deleting snares/buildroot folder"
+        rm -rf "snares/buildroot"
+        ;;
     "")
         echo -e "${INFO} Deleting tmp folder"
         rm -rf "tmp"
@@ -320,11 +340,69 @@ clean() {
     exit 0
 }
 
+build_snares() {
+    echo -e "${INFO} This will build a tar and iso of snares linux using buildroot."
+    echo -e "${WARNING} This is still very much experimental and lacking alot of documentation"
+    echo -e "${WARNING} and instructions and things may be very broken and unfinished."
+
+    mkdir -p "$SNARES_DIR/cache"
+    mkdir -p "$SNARES_DIR/buildroot"
+    mkdir -p "$SNARES_DIR/out"
+
+    if [[ ! -d "$SNARES_DIR/cache/fsoverlay" ]]; then
+        cd "$SNARES_DIR/cache" || {
+            echo "${ERROR} could not find cache folder"
+            exit 1
+        }
+
+        echo -e "${INFO} Creating file system overlay"
+
+        mkdir -p "$SNARES_DIR/cache/fsoverlay/usr/share"
+        mkdir -p "$SNARES_DIR/cache/fsoverlay/usr/lib"
+        mkdir -p "$SNARES_DIR/cache/fsoverlay/usr/bin"
+
+        # Install keymaps, if they dont exist yet
+        wget -O bkeymaps.tar.gz https://dev.alpinelinux.org/bkeymaps/bkeymaps-1.13.tar.gz
+        tar -xzf bkeymaps.tar.gz --strip-components=1
+        mv "bkeymaps" "$SNARES_DIR/cache/fsoverlay/usr/share/"
+
+        # Write os-release (for da neofetch.. uhh i mean fastfetch)
+        echo -e "NAME=Snares\nVERSION=1\nID=snares\nVERSION_ID=1\nPRETTY_NAME=\"Snares Linux :3\"" >"$SNARES_DIR/cache/fsoverlay/usr/lib/os-release"
+
+        # Install bpm
+        wget -O - https://raw.githubusercontent.com/Tina-lel/bpm/refs/heads/stable/bpm >"$SNARES_DIR/cache/fsoverlay/usr/bin/bpm"
+    fi
+
+    cd "$SNARES_DIR/buildroot" || {
+        echo "${ERROR} could not find buildroot folder"
+        exit 1
+    }
+
+    # If the folder is empty, download buildroot
+    if ! find -mindepth 1 -maxdepth 1 | read; then
+        echo -e "${INFO} Downloading buildroot"
+        wget -O buildroot.tar.gz https://buildroot.org/downloads/buildroot-2026.11.tar.gz
+        tar -xzf buildroot.tar.gz --strip-components=1
+    fi
+
+    echo -e "${INFO} Copying configuration"
+    cp "$SNARES_DIR/BUILDROOT.config" ".config"
+    sed -i 's,BR2_ROOTFS_OVERLAY=.*,BR2_ROOTFS_OVERLAY=\"'$SNARES_DIR/cache/fsoverlay'\",g' ".config"
+
+    echo -e "${WARNING} BUILDING"
+    make
+
+    echo -e "${INFO} Moving images"
+    mv "output/images/rootfs.iso9660" "$SNARES_DIR/out/snares_$(date "+%Y_%m_%d").iso"
+    mv "output/images/rootfs.tar.gz" "$SNARES_DIR/out/snares_$(date "+%Y_%m_%d").tar.gz"
+}
+
 help_message() {
     echo -e "usage: $(basename "$0") <operation>"
     echo -e "operations:"
     echo -e "   build-tool.sh all [--build-binaries]"
-    echo -e "   build-tool.sh clean [--all] [--compile-cache]"
+    echo -e "   build-tool.sh clean [--all] [--compile-cache] [--snares] [--snares-all]"
+    echo -e "   build-tool.sh snares"
     echo -e "   build-tool.sh help"
     echo -e "   build-tool.sh version"
 }
