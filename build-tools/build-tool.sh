@@ -371,6 +371,7 @@ build_snares() {
 
         # Install bpm
         wget -O - https://raw.githubusercontent.com/Tina-lel/bpm/refs/heads/stable/bpm >"$SNARES_DIR/cache/fsoverlay/usr/bin/bpm"
+        chmod +x "$SNARES_DIR/cache/fsoverlay/usr/bin/bpm"
     fi
 
     cd "$SNARES_DIR/buildroot" || {
