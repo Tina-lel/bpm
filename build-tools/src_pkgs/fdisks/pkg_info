@@ -6,7 +6,7 @@ MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
 SORT="main"
 
 COMPILE_DEPENDENCIES=()
-DEPENDENCIES=()
+DEPENDENCIES=("util_linux_libs" "ncurses")
 DOWNLOAD="true"
 COMPILE="true"
 ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
