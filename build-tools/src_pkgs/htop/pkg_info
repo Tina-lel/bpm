@@ -1,0 +1,27 @@
+# Package info (htop)
+DESCRIPTION="An interactive process viewer"
+VERSION="3.5.3"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=("ncurses" "libcap")
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O htop.tar.xz https://github.com/htop-dev/htop/releases/download/3.5.3/htop-3.5.3.tar.xz
+    tar -xJf htop.tar.xz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    ./configure CFLAGS="$CFLAGS" --prefix="/usr" --sysconfdir="/etc"
+    make "$MAKEFLAGS"
+    make DESTDIR="$PKG_DIR/build" install
+}
