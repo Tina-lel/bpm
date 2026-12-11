@@ -392,7 +392,7 @@ build_snares() {
     echo -e "${WARNING} BUILDING"
     make
 
-    echo -e "${INFO} Moving images"
+    echo -e "${INFO} Moving images to \"$SNARES_DIR/out\""
     mv "output/images/rootfs.iso9660" "$SNARES_DIR/out/snares_$(date "+%Y_%m_%d").iso"
     mv "output/images/rootfs.tar.gz" "$SNARES_DIR/out/snares_$(date "+%Y_%m_%d").tar.gz"
 }
