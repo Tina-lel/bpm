@@ -21,8 +21,7 @@ DOWNLOAD_SRC() {
 
 COMPILE_SRC() {
     cd $PKG_DIR/src/
-    ./configure --prefix="/usr" --with-timestamp
-    sed -i '/chown/d' GNUmakefile # so we can install it inside the package without root access.
+    ./configure --prefix="/usr" --with-timestamp --without-pam
     make "$MAKEFLAGS"
     make DESTDIR="$PKG_DIR/build" install
 }
