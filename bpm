@@ -337,8 +337,9 @@ install_package() {
 
     # Dont forget to install coreutils for your beloved alpine Tina :3
     # yea i fukin did
-    echo -e "${INFO} Verifying checksum..."
-    cat "$package.info" | tail -n 1 | sha256sum --quiet -c - || {
+    # 14.12.2026: jokes on you now i fucking readded busybox support
+    echo -ne "${INFO} Verifying checksum... "
+    cat "$package.info" | tail -n 1 | sha256sum -c - || {
         echo -e "${ERROR} Checksum missmatch"
         exit 1
     }
