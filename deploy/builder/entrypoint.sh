@@ -194,10 +194,13 @@ deleteCurrentBuilds() {
 # refuse creating a merge commit if the histories somehow diverged, which is
 # exactly what we want here, either it fast forwards cleanly or we notice that
 # something is extremely wrong.
+# Also do git clean because somehow deleted directories dont get actually removed??
+# -fd force deletes all untracked directories while -x deletes all untracked files.
 pullChanges() {
     cd "/home/builder/bpm" || log "Could not enter bpm path" "error"
     log "Pulling ${repoURL}" "info"
     git pull --ff-only --quiet origin "${branch}" || log "Could not pull changes" "error"
+    git clean -fd -x || log "git clean failed" "error"
     log "Successfully pulled ${repoURL}" "success" "inline"
 }
 
