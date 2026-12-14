@@ -25,8 +25,39 @@ COMPILE_SRC() {
     meson compile -C build
     DESTDIR="$PKG_DIR/build" meson install -C build
 
+    # Disable some broken services :) and stuff we dont want by default
+    rm "$PKG_DIR/build/etc/runlevels/boot/network"
+    rm "$PKG_DIR/build/etc/runlevels/boot/sysctl"
+    rm "$PKG_DIR/build/etc/runlevels/boot/staticroute"
+    rm "$PKG_DIR/build/etc/runlevels/boot/save-keymaps"
+    rm "$PKG_DIR/build/etc/runlevels/boot/save-termencoding"
+    rm "$PKG_DIR/build/etc/runlevels/boot/localmount"
+    rm "$PKG_DIR/build/etc/runlevels/boot/swap"
+    rm "$PKG_DIR/build/etc/runlevels/default/netmount"
+
+    # Delete OpenRC's networking, to continue using ifup ifdown.
+    rm "$PKG_DIR/build/etc/conf.d/network" "$PKG_DIR/build/etc/conf.d/hostname" "$PKG_DIR/build/etc/init.d/network"
+
+    mv "$PKG_DIR/src/networking.initd" "$PKG_DIR/build/etc/init.d/networking"
+    chmod +x "$PKG_DIR/build/etc/init.d/networking"
+    ln -s "/etc/init.d/networking" "$PKG_DIR/build/etc/runlevels/boot/networking"
+
+    # Replace OpenRC's keymaps service to work with our shitty system
+    rm "$PKG_DIR/build/etc/init.d/keymaps"
+    mv "$PKG_DIR/src/keymaps.initd" "$PKG_DIR/build/etc/init.d/keymaps"
+    chmod +x "$PKG_DIR/build/etc/init.d/keymaps"
+
+    # Add some tty's
+    ln -s "/etc/init.d/agetty" "$PKG_DIR/build/etc/init.d/agetty.tty1"
+    ln -s "/etc/init.d/agetty" "$PKG_DIR/build/etc/init.d/agetty.tty2"
+    ln -s "/etc/init.d/agetty" "$PKG_DIR/build/etc/init.d/agetty.tty3"
+    ln -s "/etc/init.d/agetty.tty1" "$PKG_DIR/build/etc/runlevels/default/agetty.tty1"
+    ln -s "/etc/init.d/agetty.tty2" "$PKG_DIR/build/etc/runlevels/default/agetty.tty2"
+    ln -s "/etc/init.d/agetty.tty3" "$PKG_DIR/build/etc/runlevels/default/agetty.tty3"
+
     # This is my muscle memory, so we include it :D
     ln -s rc-service "$PKG_DIR/build/sbin/service"
 
+    # Finally link /sbin/init to openrc-init
     ln -s /sbin/openrc-init "$PKG_DIR/build/sbin/init"
 }
