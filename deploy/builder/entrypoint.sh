@@ -100,9 +100,12 @@ cloneRepo() {
 }
 
 # Let the build tool do its thing lol.
+# Exit on error so when a build fails
+# we dont continue and overwrite the current mirror with a empty one
+# and just keep trying until Tina fixes her pfusch.
 createPackages() {
     cd "/home/builder/bpm/build-tools" || log "Could not enter build tool path" "error"
-    ./build-tool.sh all
+    ./build-tool.sh all || log "Build tool failed" "error"
 }
 
 # Move the newly built packages from the build tools pkgs folder into the
