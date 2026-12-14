@@ -1,5 +1,5 @@
-# Package info (util_linux_libs)
-DESCRIPTION="Clusterfuck of random libraries"
+# Package info (util_linux)
+DESCRIPTION="Clusterfuck of random dogshit and libraries"
 VERSION="2.42.4"
 MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
 
@@ -21,7 +21,7 @@ DOWNLOAD_SRC() {
 
 COMPILE_SRC() {
     cd $PKG_DIR/src/
-    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --prefix="/usr" --disable-all-programs --enable-libmount --enable-libblkid --enable-libuuid --enable-libfdisk --enable-libsmartcols
+    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --disable-fdisks --without-systemd --prefix="/usr" --sysconfdir="/etc" --sbindir="/sbin" --libdir="/usr/lib" --bindir="/usr/bin"
     make "$MAKEFLAGS"
     make DESTDIR="$PKG_DIR/build" install
     find "$PKG_DIR/build/" -type d -empty -delete
