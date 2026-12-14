@@ -47,6 +47,11 @@ COMPILE_SRC() {
     mv "$PKG_DIR/src/keymaps.initd" "$PKG_DIR/build/etc/init.d/keymaps"
     chmod +x "$PKG_DIR/build/etc/init.d/keymaps"
 
+    # Change out agetty service, because i dont want it to clear my screen on boot
+    rm "$PKG_DIR/build/etc/init.d/agetty"
+    mv "$PKG_DIR/src/agetty.initd" "$PKG_DIR/build/etc/init.d/agetty"
+    chmod +x "$PKG_DIR/build/etc/init.d/agetty"
+
     # Add some tty's
     ln -s "/etc/init.d/agetty" "$PKG_DIR/build/etc/init.d/agetty.tty1"
     ln -s "/etc/init.d/agetty" "$PKG_DIR/build/etc/init.d/agetty.tty2"
