@@ -211,7 +211,7 @@ build_all() {
         # Check if some Packages have already been compiled, and skip them.
         # So that you dont have to start compiling big repositories from the beginning
         # if one package makes an oopsie woopsie
-        if [[ ! -z "$( ls -A $WORKING_DIR/src_pkgs-bin)" ]]; then
+        if [[ ! -z "$(ls -A $WORKING_DIR/src_pkgs-bin)" ]]; then
             cd "$WORKING_DIR/src_pkgs-bin" || {
                 echo -e "${ERROR} could not enter temp path"
                 exit 1
@@ -307,6 +307,8 @@ clean() {
         rm -rf "tmp"
         echo -e "${INFO} Deleting workingdir folder"
         rm -rf "workingdir"
+        echo -e "${INFO} Deleting emtpy folders"
+        find src_pkgs/ -empty -type d -delete
         ;;
     "--compile-cache")
         echo -e "${INFO} Deleting workingdir/cache folder"
