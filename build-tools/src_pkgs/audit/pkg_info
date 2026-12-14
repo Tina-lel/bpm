@@ -1,0 +1,28 @@
+# Package info (audit)
+DESCRIPTION="Audit userspace tools and libraries"
+VERSION="4.2.2"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O audit.tar.gz https://github.com/linux-audit/audit-userspace/archive/refs/tags/v4.2.2.tar.gz
+    tar -xzf audit.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    autoreconf --install
+    ./configure CFLAGS="$CFLAGS" --prefix="/usr" --sbindir="/sbin" --sysconfdir="/etc"
+    make "$MAKEFLAGS"
+    make DESTDIR="$PKG_DIR/build" install
+}
