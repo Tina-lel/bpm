@@ -218,7 +218,7 @@ add_packages() {
 
     for package_check in "${packages[@]}"; do
 
-        if cp $DIRMAIN/remote/$package_check.info "$WORKING_DIR/$package_check.info" >/dev/null 2>&1; then
+        if cp "$DIRMAIN/remote/$package_check.info" "$WORKING_DIR/$package_check.info" >/dev/null 2>&1; then
             source "$WORKING_DIR/$package_check.info" >/dev/null 2>&1
             packages_size=$(("$packages_size" + "$SIZE"))
             packages_size_final=$(("$packages_size_final" + "$SIZE_EXTRACT"))
@@ -391,7 +391,22 @@ install_package() {
     init_file_array=($(find -type f,l | sed 's/^\.\//$PREFIX\//g'))
 
     # install the package inside the prefix
-    for i in *; do mkdir -p "$PREFIX/$i" && rsync -aK "$i/"* --chown=$USER:$USER "$PREFIX/$i/"; done
+    for i in *; do
+        mkdir -p "$PREFIX/$i"
+
+        # Do not overwrite user configs in etc, if they edited them
+        if [[ "$i" == "etc" ]]; then
+            for cfg_file in $(find "etc" -type f); do
+                # Check if the file in the prefix differs, if yes, store as .bpm, if not, overwrite
+                if ! cmp -s "$PREFIX/$cfg_file" "$cfg_file"; then
+                    mv "${cfg_file}" "${cfg_file}.bpm"
+                fi
+            done
+        fi
+
+        # TODO: proper ownership for files, not everything as root lol
+        rsync -aK "$i/"* --chown=$USER:$USER "$PREFIX/$i/"
+    done
 
     echo "INSTALLED_FILES=(${init_file_array[*]})" >"$DIRMAIN/index/$package"
     echo "DEPENDENCIES=(${DEPENDENCIES[*]})" >>"$DIRMAIN/index/$package"
