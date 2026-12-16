@@ -1,0 +1,33 @@
+# Package info (glibc)
+DESCRIPTION="Gnu C Library"
+VERSION="2.44"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O glibc.tar.gz https://ftp.gnu.org/gnu/glibc/glibc-2.44.tar.gz
+    tar -xzf glibc.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    mkdir -p build && cd build
+    ../configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --prefix="/usr" --sysconfdir="/etc" --enable-kernel=6.0 --enable-fortify-source --enable-multi-arch --enable-stack-protector=strong --disable-werror
+    make "$MAKEFLAGS"
+    make DESTDIR="$PKG_DIR/build" install
+
+    # Locale generation
+    chmod +x "$PKG_DIR/src/locale-gen"
+    mv "$PKG_DIR/src/locale-gen" "$PKG_DIR/build/usr/bin/"
+    mv "$PKG_DIR/src/locale.gen" "$PKG_DIR/build/etc/"
+}
