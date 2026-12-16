@@ -400,8 +400,8 @@ install_package() {
         # Do not overwrite user configs in etc, if they edited them
         if [[ "$i" == "etc" ]]; then
             for cfg_file in $(find "etc" -type f); do
-                # Check if the file in the prefix differs, if yes, store as .bpm, if not, overwrite
-                if ! cmp -s "$PREFIX/$cfg_file" "$cfg_file"; then
+                # Check if the file in the prefix exists and differs, if yes, store as .bpm, if not, overwrite
+                if [[ -f "$PREFIX/$cfg_file" ]] && ! cmp -s "$PREFIX/$cfg_file" "$cfg_file"; then
                     mv "${cfg_file}" "${cfg_file}.bpm"
                 fi
             done
