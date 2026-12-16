@@ -27,6 +27,7 @@ COMPILE_SRC() {
 
     # Disable some broken services :) and stuff we dont want by default
     rm "$PKG_DIR/build/etc/runlevels/boot/network"
+    rm "$PKG_DIR/build/etc/runlevels/boot/loopback"
     rm "$PKG_DIR/build/etc/runlevels/boot/sysctl"
     rm "$PKG_DIR/build/etc/runlevels/boot/staticroute"
     rm "$PKG_DIR/build/etc/runlevels/boot/save-keymaps"
@@ -36,7 +37,7 @@ COMPILE_SRC() {
     rm "$PKG_DIR/build/etc/runlevels/default/netmount"
 
     # Delete OpenRC's networking, to continue using ifup ifdown.
-    rm "$PKG_DIR/build/etc/conf.d/network" "$PKG_DIR/build/etc/conf.d/hostname" "$PKG_DIR/build/etc/init.d/network"
+    rm "$PKG_DIR/build/etc/conf.d/network" "$PKG_DIR/build/etc/conf.d/hostname" "$PKG_DIR/build/etc/init.d/network" "$PKG_DIR/build/etc/init.d/loopback"
 
     mv "$PKG_DIR/src/networking.initd" "$PKG_DIR/build/etc/init.d/networking"
     chmod +x "$PKG_DIR/build/etc/init.d/networking"
@@ -62,6 +63,12 @@ COMPILE_SRC() {
 
     # This is my muscle memory, so we include it :D
     ln -s rc-service "$PKG_DIR/build/sbin/service"
+
+    # Write shitty reboot and poweroff scripts
+    echo -e '#!/bin/sh\nopenrc-shutdown --poweroff now' > "$PKG_DIR/build/sbin/poweroff"
+    echo -e '#!/bin/sh\nopenrc-shutdown --reboot now' > "$PKG_DIR/build/sbin/reboot"
+    chmod +x "$PKG_DIR/build/sbin/poweroff"
+    chmod +x "$PKG_DIR/build/sbin/reboot"
 
     # Finally link /sbin/init to openrc-init
     ln -s /sbin/openrc-init "$PKG_DIR/build/sbin/init"
