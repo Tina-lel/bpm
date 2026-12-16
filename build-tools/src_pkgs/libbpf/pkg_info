@@ -1,0 +1,26 @@
+# Package info (libbpf)
+DESCRIPTION="BPF loader library"
+VERSION="1.8.0"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O libbpf.tar.gz https://github.com/libbpf/libbpf/archive/refs/tags/v1.8.0.tar.gz
+    tar -xzf libbpf.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/src
+    make "$MAKEFLAGS"
+    make DESTDIR="$PKG_DIR/build" install
+}

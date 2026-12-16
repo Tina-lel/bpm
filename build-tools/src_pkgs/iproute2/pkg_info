@@ -1,0 +1,27 @@
+# Package info (iproute2)
+DESCRIPTION="Collection of TCP/IP related utilities"
+VERSION="7.3.0"
+MAINTAINER="Tina_lel <tina_lel@protonmail.com>"
+
+SORT="main"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=("libtirpc" "libbpf" "elfutils")
+DOWNLOAD="true"
+COMPILE="true"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src/
+    wget -O iproute2.tar.gz https://git.kernel.org/pub/scm/network/iproute2/iproute2.git/snapshot/iproute2-7.3.0.tar.gz
+    tar -xzf iproute2.tar.gz --strip-components=1
+}
+
+COMPILE_SRC() {
+    cd $PKG_DIR/src/
+    CFLAGS="$CFLAGS" ./configure --color auto --prefix "/usr" --libdir "/usr/lib"
+    make "$MAKEFLAGS"
+    make DESTDIR="$PKG_DIR/build" install
+}
