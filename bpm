@@ -387,8 +387,11 @@ install_package() {
         exit 1
     }
 
-    # track the to be installed files
-    init_file_array=($(find -type f,l | sed 's/^\.\//$PREFIX\//g'))
+    # Track the to be installed files. GNU findutils is able to specify multiple
+    # types at once, while busybox's find isnt. So we have to run find twice.
+    # Once to find the files, and another time to find all the symlinks.
+    init_file_array=($(find -type f | sed 's/^\.\//$PREFIX\//g'))
+    init_file_array+=($(find -type l | sed 's/^\.\//$PREFIX\//g'))
 
     # install the package inside the prefix
     for i in *; do
