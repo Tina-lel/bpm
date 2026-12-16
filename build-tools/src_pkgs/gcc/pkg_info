@@ -21,7 +21,8 @@ DOWNLOAD_SRC() {
 
 COMPILE_SRC() {
     cd $PKG_DIR/src/
-    ./configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --prefix="/usr" --libdir="/usr/lib" --sysconfdir="/etc" --enable-languages=c,c++ --disable-bootstrap --with-gcc-major-version-only --enable-multilib --enable-shared --enable-checking=release --disable-werror
+    mkdir -p build && cd build
+    ../configure CFLAGS="$CFLAGS" CXXFLAGS="$CXXFLAGS" --prefix="/usr" --libdir="/usr/lib" --sysconfdir="/etc" --enable-languages=c,c++ --disable-bootstrap --with-gcc-major-version-only --enable-multilib --enable-shared --enable-checking=release --disable-werror
     make "$MAKEFLAGS"
     make DESTDIR="$PKG_DIR/build" install
 }
