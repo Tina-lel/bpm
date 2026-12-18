@@ -18,4 +18,5 @@ DOWNLOAD_SRC() {
     git clone --depth 1 https://github.com/Tina-lel/Flora
     mkdir -p $PKG_DIR/build/usr/bin/
     mv $PKG_DIR/src/Flora/flora $PKG_DIR/build/usr/bin/
+    chmod +x $PKG_DIR/build/usr/bin/flora
 }
