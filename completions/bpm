@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+#
+# Bash completion for bpm
+#
+# Author: Justus0405
+# Date: 18.12.2026
+# License: GPLv2
+
+_bpm_remote_list() {
+    local remote_info="$HOME/.config/bpm/remote_info" line
+    [[ -r "$remote_info" ]] || return 0
+
+    while IFS= read -r line; do
+        [[ "$line" == *=* ]] || continue
+        printf '%s\n' "${line%%=*}"
+    done <"$remote_info"
+}
+
+_bpm_local_list() {
+    local index_dir="$HOME/.config/bpm/index" package
+    [[ -d "$index_dir" ]] || return 0
+
+    for package in "$index_dir"/*; do
+        [[ -f "$package" ]] || continue
+        printf '%s\n' "${package##*/}"
+    done
+}
+
+_bpm() {
+    # shellcheck disable=SC2034
+    local cur prev words cword
+    if declare -F _init_completion >/dev/null 2>&1; then
+        _init_completion || return
+    else
+        COMPREPLY=()
+        cur="${COMP_WORDS[COMP_CWORD]}"
+        words=("${COMP_WORDS[@]}")
+        cword=$COMP_CWORD
+    fi
+
+    if ((cword == 1)); then
+        mapfile -t COMPREPLY < <(compgen -W "add del update upgrade config clean depclean search info list index help version" -- "$cur")
+        return
+    fi
+
+    case "${words[1]}" in
+    add | search | info)
+        mapfile -t COMPREPLY < <(compgen -W "$(_bpm_remote_list)" -- "$cur")
+        ;;
+    del | index)
+        mapfile -t COMPREPLY < <(compgen -W "$(_bpm_local_list)" -- "$cur")
+        ;;
+    upgrade)
+        if ((cword == 2)); then
+            mapfile -t COMPREPLY < <(compgen -W "--bpm" -- "$cur")
+        fi
+        ;;
+    esac
+}
+
+complete -F _bpm bpm
