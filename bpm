@@ -570,7 +570,7 @@ update_packagelist() {
     set -e
     echo -e "${INFO} Refreshing local remote info"
     cd "$DIRMAIN/remote" || {
-        echo -e "failed to change dir"
+        echo -e "${ERROR} Failed to change directory to '${DIRMAIN}/remote'. Try 'bpm config'"
         exit 1
     }
 
@@ -647,9 +647,9 @@ upgrade_packages() {
     "--bpm")
         echo -e "${INFO} Upgrading bpm in place"
         if command -v curl >/dev/null 2>&1; then
-            curl -o - https://raw.githubusercontent.com/Tina-lel/bpm/refs/heads/stable/bpm > "${BASH_SOURCE[0]}"
+            curl -o - https://raw.githubusercontent.com/Tina-lel/bpm/refs/heads/stable/bpm >"${BASH_SOURCE[0]}"
         else
-            wget -O - https://raw.githubusercontent.com/Tina-lel/bpm/refs/heads/stable/bpm > "${BASH_SOURCE[0]}"
+            wget -O - https://raw.githubusercontent.com/Tina-lel/bpm/refs/heads/stable/bpm >"${BASH_SOURCE[0]}"
         fi
         exit 0
         ;;
@@ -738,14 +738,14 @@ clean_deps() {
                 source "$DIRMAIN/index/$info_circular"
                 if [[ " ${DEPENDENCIES[@]} " =~ [[:space:]]${info}[[:space:]] || " ${DEPENDENCIES[@]} " =~ [[:space:]]${info::-4}[[:space:]] ]]; then
                     need_to_keep+=("$info")
-               	fi
+                fi
             done
             unset "DEP"
         fi
     done
     #echo -e "${INFO} List of dependencies: ${deps[@]}"
     #echo -e "${INFO} Need to keep: ${need_to_keep[@]}"
-    safe_to_del=( $(sed 's/,/\n/g' <(printf "%s\n" "${deps[@]}" "${need_to_keep[@]}") | sort | uniq -u) )
+    safe_to_del=($(sed 's/,/\n/g' <(printf "%s\n" "${deps[@]}" "${need_to_keep[@]}") | sort | uniq -u))
     if [[ "${#safe_to_del}" == 0 ]]; then
         echo -e "${SUCCESS} No Orphans to remove"
     else
@@ -871,7 +871,10 @@ info_packagelist() {
 info_index() {
     if [[ $1 == "" ]]; then
         echo -e "${INFO} Listing installed Packages\n"
-        ls -1 "$DIRMAIN/index"
+        ls -1 "$DIRMAIN/index" || {
+            echo -e "${ERROR} Failed to change directory to '${DIRMAIN}/index'. Try 'bpm config'"
+            exit 1
+        }
     else
         if [[ -f "$DIRMAIN/index/$1" ]]; then
             echo -e "${INFO} Index info for $1"
