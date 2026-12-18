@@ -1,0 +1,22 @@
+# Package info (bashtop git)
+DESCRIPTION="Linux/OSX/FreeBSD resource monitor"
+VERSION="git"
+MAINTAINER="Justus0405 <justus0405@proton.me>"
+
+SORT="extra"
+
+COMPILE_DEPENDENCIES=()
+DEPENDENCIES=()
+DOWNLOAD="true"
+COMPILE="false"
+ROOT_FOR_INSTALL="${ROOT_FOR_INSTALL:-false}"
+
+PREFIX="${PREFIX:-$HOME/bpm}"
+
+DOWNLOAD_SRC() {
+    cd $PKG_DIR/src
+    git clone --depth 1 https://github.com/aristocratos/bashtop.git
+    mkdir -p $PKG_DIR/build/usr/bin/
+    mv $PKG_DIR/src/bashtop/bashtop $PKG_DIR/build/usr/bin/
+    chmod +x $PKG_DIR/build/usr/bin/bashtop
+}
