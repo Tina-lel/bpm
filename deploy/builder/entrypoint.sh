@@ -108,12 +108,34 @@ createPackages() {
     ./build-tool.sh all || log "Build tool failed" "error"
 }
 
-# Move the newly built packages from the build tools pkgs folder into the
+# Same as above but also do packages which need to be compiled on the server.
+# Is controlled via the ${buildBinaries} global variable.
+compilePackages() {
+    cd "/home/builder/bpm/build-tools" || log "Could not enter build tool path" "error"
+
+    local oldCommit currentCommit changedPackages=()
+    currentCommit="$(git -C /home/builder/bpm rev-parse HEAD)" || log "Could not read current commit" "error"
+
+    # Only rebuild binaries for packages whose files changed since the last
+    # build. Everything else is reused from the compile cache.
+    if [[ -f "${lastCommit}" ]]; then
+        oldCommit="$(cat "${lastCommit}")"
+        mapfile -t changedPackages < <(git -C /home/builder/bpm diff --name-only "${oldCommit}" "${currentCommit}" -- build-tools/src_pkgs | cut -d/ -f3 | sort -u)
+    fi
+
+    # Dont do error handling because Tina.
+    # Just continue buisness as usual compiling the rest and skipping the broken package
+    ./build-tool.sh all --build-binaries "${changedPackages[@]}"
+}
+
+# Copy the newly built packages from the build tools pkgs folder into the
 # mirror-data folder, which is the bind mount shared with the nginx mirror.
+# Only overwrite what was built this run, so failed packages keep their last
+# working version on the mirror.
 movePackages() {
     cd "/home/builder/bpm/build-tools" || log "Could not enter build tool path" "error"
     log "Moving build packages to mirror..." "info"
-    mv "pkgs/"* "/home/builder/mirror-data/"
+    cp -rf "pkgs/." "/home/builder/mirror-data/"
     log "Successfully moved build packages to mirror" "success" "inline"
 }
 
@@ -176,18 +198,12 @@ generateIndex() {
     log "Successfully generated index" "success" "inline"
 }
 
-# Clean after yourself would ya?
+# Clean temporary build files but keep the compiled binary cache for the next
+# build so unchanged packages dont have to be compiled again.
 deleteBuildCache() {
     cd "/home/builder/bpm/build-tools" || log "Could not enter build tool path" "error"
-    ./build-tool.sh clean --all
-}
-
-# Delete the previous build from the mirror folder before dropping the new one in.
-# this runs after createPackages (so a failed build doesn't leave you with an empty mirror).
-deleteCurrentBuilds() {
-    log "Removing current builds..." "info"
-    rm -rf "/home/builder/mirror-data/"*
-    log "Successfully removed current builds" "success" "inline"
+    ./build-tool.sh clean --compile-cache
+    rm -rf "pkgs" "tmp"
 }
 
 # Pull the latest changes from the configured branch. --ff-only tells git to
@@ -196,11 +212,12 @@ deleteCurrentBuilds() {
 # something is extremely wrong.
 # Also do git clean because somehow deleted directories dont get actually removed??
 # -fd force deletes all untracked directories while -x deletes all untracked files.
+# Exclude workingdir so the compiled binary cache survives across builds.
 pullChanges() {
     cd "/home/builder/bpm" || log "Could not enter bpm path" "error"
     log "Pulling ${repoURL}" "info"
     git pull --ff-only --quiet origin "${branch}" || log "Could not pull changes" "error"
-    git clean -fd -x || log "git clean failed" "error"
+    git clean -fd -x -e workingdir || log "git clean failed" "error"
     log "Successfully pulled ${repoURL}" "success" "inline"
 }
 
@@ -228,8 +245,8 @@ markBuildComplete() {
 # The whole program in one place:
 #   1. make sure the repo exists and is up to date
 #   2. check if there is anything new to build and bail out early if not
-#   3. build everything, swap the mirror contents, refresh the index
-#   4. clean up the build cache, record the built commit and sleep until the next poll
+#   3. build everything, update the mirror contents, refresh the index
+#   4. clean up temporary build files, record the built commit and sleep until the next poll
 main() {
     cloneRepo
     pullChanges
@@ -242,8 +259,13 @@ main() {
         return 0
     fi
 
-    createPackages
-    deleteCurrentBuilds
+    # See compilePackages() and createPackages()
+    if [[ ${buildBinaries} == true ]]; then
+        compilePackages
+    else
+        createPackages
+    fi
+
     movePackages
     generateIndex
     deleteBuildCache

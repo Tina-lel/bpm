@@ -11,7 +11,7 @@ services:
       - ../mirror/mirror-data:/home/builder/mirror-data
     environment:
       REPO_URL: https://github.com/Tina-lel/bpm.git
-      BRANCH: stable
+      BRANCH: docker-testing
       POLL_INTERVAL: "60"
-      BUILD_BINARIES: "false"
+      BUILD_BINARIES: "true"
       TZ: Europe/Berlin

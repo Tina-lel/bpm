@@ -127,7 +127,10 @@ pkg_compilecheck() {
 pkg_compile() {
     PKG_DIR="$WORKING_DIR/cache/$1"
     PREFIX="$WORKING_DIR/usr"
+    BIN_DIR="$WORKING_DIR/src_pkgs-bin/${1}_bin"
+    NEW_BIN_DIR="$WORKING_DIR/bin-build/${1}_bin"
 
+    rm -rf "$PKG_DIR"
     cp -r "$BUILD_TOOL_PATH/src_pkgs/$1" "$PKG_DIR"
     mkdir -p "$PKG_DIR/src"
     mkdir -p "$PKG_DIR/build"
@@ -139,30 +142,37 @@ pkg_compile() {
     fi
     COMPILE_SRC
 
-    mkdir -p "$WORKING_DIR/src_pkgs-bin/${1}_bin/build"
-    mv "$PKG_DIR/build/"* "$WORKING_DIR/src_pkgs-bin/${1}_bin/build/"
+    rm -rf "$NEW_BIN_DIR"
+    mkdir -p "$NEW_BIN_DIR/build"
+    mv "$PKG_DIR/build/"* "$NEW_BIN_DIR/build/"
 
-    echo "# Package info (${1}_bin)" >"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
-    echo "# Compiled by build-tool on $(date +%Y-%m-%d\ %H:%m)" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
-    echo "DESCRIPTION=\"$DESCRIPTION [Binary]\"" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
-    echo "VERSION=\"${VERSION}-bin\"" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
-    echo "SORT=\"bin\"" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
-    echo "COMPILE_DEPENDENCIES=()" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
-    echo "DEPENDENCIES=(${DEPENDENCIES[@]})" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
-    echo "DOWNLOAD=\"false\"" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
-    echo "COMPILE=\"false\"" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
+    echo "# Package info (${1}_bin)" >"$NEW_BIN_DIR/pkg_info"
+    echo "# Compiled by build-tool on $(date +%Y-%m-%d\ %H:%m)" >>"$NEW_BIN_DIR/pkg_info"
+    echo "DESCRIPTION=\"$DESCRIPTION [Binary]\"" >>"$NEW_BIN_DIR/pkg_info"
+    echo "VERSION=\"${VERSION}-bin\"" >>"$NEW_BIN_DIR/pkg_info"
+    echo "SORT=\"bin\"" >>"$NEW_BIN_DIR/pkg_info"
+    echo "COMPILE_DEPENDENCIES=()" >>"$NEW_BIN_DIR/pkg_info"
+    echo "DEPENDENCIES=(${DEPENDENCIES[@]})" >>"$NEW_BIN_DIR/pkg_info"
+    echo "DOWNLOAD=\"false\"" >>"$NEW_BIN_DIR/pkg_info"
+    echo "COMPILE=\"false\"" >>"$NEW_BIN_DIR/pkg_info"
 
-    grep "ROOT_FOR_INSTALL=\"" "$BUILD_TOOL_PATH/src_pkgs/$1/pkg_info" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
-    grep "PREFIX=\"" "$BUILD_TOOL_PATH/src_pkgs/$1/pkg_info" | head -n 1 >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
+    grep "ROOT_FOR_INSTALL=\"" "$BUILD_TOOL_PATH/src_pkgs/$1/pkg_info" >>"$NEW_BIN_DIR/pkg_info"
+    grep "PREFIX=\"" "$BUILD_TOOL_PATH/src_pkgs/$1/pkg_info" | head -n 1 >>"$NEW_BIN_DIR/pkg_info"
 
-    echo "INSTALLED_FILES=(${INSTALLED_FILES[@]})" >>"$WORKING_DIR/src_pkgs-bin/${1}_bin/pkg_info"
+    echo "INSTALLED_FILES=(${INSTALLED_FILES[@]})" >>"$NEW_BIN_DIR/pkg_info"
+
+    rm -rf "$BIN_DIR"
+    mv "$NEW_BIN_DIR" "$BIN_DIR"
 }
 
 build_all() {
+    rebuild_array=()
     case "$1" in
     "--build-binaries")
         echo -e "${WARNING} Compiling Packages\n"
         build_binaries="true"
+        shift
+        rebuild_array=("$@")
         ;;
     "")
         ;;
@@ -172,6 +182,7 @@ build_all() {
         ;;
     esac
     echo -e "${INFO} Building all packages\n"
+    rm -rf "pkgs" "tmp"
     mkdir -p "pkgs"
     mkdir -p "tmp"
 
@@ -196,6 +207,16 @@ build_all() {
         mkdir -p "$WORKING_DIR/usr"
         mkdir -p "$WORKING_DIR/src_pkgs-bin"
 
+        # Drop cached binaries for packages that no longer exist or no longer compile
+        for cached in "$WORKING_DIR/src_pkgs-bin"/*; do
+            [[ -d "${cached}" ]] || continue
+            cached_name="$(basename "${cached}")"
+            cached_name="${cached_name%_bin}"
+            if [[ ! -f "$BUILD_TOOL_PATH/src_pkgs/${cached_name}/pkg_info" ]] || ! pkg_compilecheck "${cached_name}"; then
+                rm -rf "${cached}"
+            fi
+        done
+
         compile_array=()
 
         counter="1"
@@ -218,15 +239,22 @@ build_all() {
             }
 
             compile_skip=(*)
+            skipped_packages=()
             for del in "${compile_skip[@]}"; do
                 del_trim="${del::-4}"
+                if [[ " ${rebuild_array[*]} " == *" ${del_trim} "* ]]; then
+                    continue
+                fi
+                skipped_packages+=("$del_trim")
                 for element in "${!compile_array[@]}"; do
                     if [[ "${compile_array[element]}" = "$del_trim" ]]; then
                         unset 'compile_array[element]'
                     fi
                 done
             done
-            echo -e "\n\e[1A\e[2K${WARNING} Skipping compilation of: ${compile_skip[@]}"
+            if [[ "${#skipped_packages[@]}" != "0" ]]; then
+                echo -e "\n\e[1A\e[2K${WARNING} Skipping compilation of: ${skipped_packages[@]}"
+            fi
         fi
 
         if [[ "${#compile_array[@]}" != "0" ]]; then
@@ -238,13 +266,27 @@ build_all() {
             exit 1
         }
 
+        compile_failed=()
         counter="1"
         for package in "${compile_array[@]}"; do
             echo -e "\e[1A\e[2K${INFO} Compiling $package... [$counter/${#compile_array[@]}]"
-            pkg_compile "$package"
+            set +e
+            (
+                set -e
+                pkg_compile "$package"
+            )
+            compile_status="$?"
+            set -e
+            if [[ "${compile_status}" != "0" ]]; then
+                compile_failed+=("$package")
+            fi
             counter="$(($counter + 1))"
         done
         echo -e "\e[1A\e[2K${SUCCESS} Compiling\n"
+        for package in "${compile_failed[@]}"; do
+            echo -e "${WARNING} Failed to compile $package, keeping last working version if available\n"
+        done
+        rm -rf "$WORKING_DIR/bin-build"
 
         cd "$BUILD_TOOL_PATH/src_pkgs" || {
             echo "${ERROR} could not find src_pkgs folder"
@@ -254,21 +296,47 @@ build_all() {
     fi
 
     while :; do
+        build_failed=()
         counter="1"
         for package in *; do
             echo -e "\e[1A\e[2K${INFO} Compressing $package... [$counter/$package_ammount]"
-            pkg_build "$package"
+            set +e
+            (
+                set -e
+                pkg_build "$package"
+            )
+            build_status="$?"
+            set -e
+            if [[ "${build_status}" != "0" ]]; then
+                build_failed+=("$package")
+            fi
             counter="$(($counter + 1))"
         done
         echo -e "\e[1A\e[2K${SUCCESS} Compressing\n"
+        for package in "${build_failed[@]}"; do
+            echo -e "${WARNING} Failed to build $package, skipping...\n"
+        done
 
+        info_failed=()
         counter="1"
         for package in *; do
             echo -e "\e[1A\e[2K${INFO} Writing info for $package... [$counter/$package_ammount]"
-            pkg_info "$package"
+            set +e
+            (
+                set -e
+                pkg_info "$package"
+            )
+            info_status="$?"
+            set -e
+            if [[ "${info_status}" != "0" ]]; then
+                info_failed+=("$package")
+            fi
             counter="$(($counter + 1))"
         done
         echo -e "\e[1A\e[2K${SUCCESS} Writing info\n"
+        for package in "${info_failed[@]}"; do
+            echo -e "${WARNING} Failed to write info for $package, skipping...\n"
+        done
 
         if [[ "$build_binaries" == "true" && "$compiled_pkgs" != "true" ]]; then
             cd "$WORKING_DIR/src_pkgs-bin" || {
